@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📅 Tidslinjen - Svensk Historia 1700-talet</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: white;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .stats-display {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .stat-label {
+            font-size: 0.8em;
+            color: #aaa;
+        }
+
+        h1 {
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.8em;
+        }
+
+        .instructions {
+            text-align: center;
+            color: #aaa;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .game-area {
+            display: flex;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .game-area {
+                flex-direction: column;
+            }
+        }
+
+        .events-pool {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 20px;
+            min-height: 400px;
+        }
+
+        .events-pool h3 {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #ffd700;
+        }
+
+        .timeline-area {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 20px;
+            position: relative;
+        }
+
+        .timeline-area h3 {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #4CAF50;
+        }
+
+        .timeline {
+            position: relative;
+            min-height: 400px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(180deg, #4CAF50, #8BC34A);
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+
+        .event-card {
+            background: linear-gradient(145deg, #3a3a6a, #2a2a4a);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 15px;
+            margin: 10px 0;
+            cursor: grab;
+            transition: all 0.3s;
+            user-select: none;
+        }
+
+        .event-card:hover {
+            border-color: rgba(255, 200, 100, 0.5);
+            transform: translateX(5px);
+        }
+
+        .event-card.dragging {
+            opacity: 0.5;
+            cursor: grabbing;
+        }
+
+        .event-card.correct {
+            border-color: #4CAF50;
+            background: rgba(76, 175, 80, 0.2);
+        }
+
+        .event-card.wrong {
+            border-color: #f44336;
+            background: rgba(244, 67, 54, 0.2);
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .event-year {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #ffd700;
+            margin-bottom: 5px;
+        }
+
+        .event-text {
+            font-size: 0.95em;
+            line-height: 1.4;
+        }
+
+        .drop-zone {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+            text-align: center;
+            color: #666;
+            transition: all 0.3s;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .drop-zone.drag-over {
+            border-color: #4CAF50;
+            background: rgba(76, 175, 80, 0.1);
+        }
+
+        .drop-zone.filled {
+            border-style: solid;
+            background: transparent;
+            padding: 0;
+        }
+
+        .round-info {
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.2em;
+            color: #aaa;
+        }
+
+        .check-btn {
+            background: linear-gradient(45deg, #4CAF50, #8BC34A);
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            color: white;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 20px auto;
+            display: block;
+            transition: all 0.3s;
+        }
+
+        .check-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(76, 175, 80, 0.5);
+        }
+
+        .check-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .next-btn {
+            background: linear-gradient(45deg, #2196F3, #03A9F4);
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            color: white;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 20px auto;
+            display: none;
+            transition: all 0.3s;
+        }
+
+        .next-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(33, 150, 243, 0.5);
+        }
+
+        .result-screen {
+            text-align: center;
+            display: none;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 40px;
+            margin-top: 20px;
+        }
+
+        .result-screen h2 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        .result-score {
+            font-size: 4em;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ffd700, #ff8c00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 20px 0;
+        }
+
+        .result-stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .result-stat {
+            text-align: center;
+        }
+
+        .result-stat-value {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .result-stat-label {
+            color: #aaa;
+        }
+
+        .new-highscore {
+            background: linear-gradient(45deg, #ffd700, #ff8c00);
+            padding: 10px 30px;
+            border-radius: 20px;
+            display: inline-block;
+            margin: 20px 0;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .play-again-btn {
+            background: linear-gradient(45deg, #4CAF50, #8BC34A);
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            color: white;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s;
+        }
+
+        .play-again-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 20px rgba(76, 175, 80, 0.5);
+        }
+
+        .home-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 15px 40px;
+            border-radius: 25px;
+            color: white;
+            font-size: 1.2em;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .home-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .points-popup {
+            position: fixed;
+            font-size: 2em;
+            font-weight: bold;
+            color: #4CAF50;
+            pointer-events: none;
+            animation: floatUp 1s ease forwards;
+            z-index: 100;
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-50px); }
+        }
+
+        .streak-display {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: linear-gradient(45deg, #ff9800, #ff5722);
+            padding: 15px 25px;
+            border-radius: 15px;
+            font-weight: bold;
+            box-shadow: 0 5px 20px rgba(255, 87, 34, 0.4);
+            transition: all 0.3s;
+            z-index: 50;
+        }
+
+        .streak-display.hidden {
+            opacity: 0;
+            transform: translateX(100px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="index.html" class="back-btn">← Tillbaka</a>
+            <div class="stats-display">
+                <div class="stat">
+                    <div class="stat-value" id="currentScore">0</div>
+                    <div class="stat-label">Poäng</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="roundNumber">1/5</div>
+                    <div class="stat-label">Omgång</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="streakCount">0</div>
+                    <div class="stat-label">Rätt i rad</div>
+                </div>
+            </div>
+        </header>
+
+        <h1>📅 Tidslinjen - Placera händelserna i rätt ordning!</h1>
+        <p class="instructions">Dra händelserna till tidslinjen och placera dem i kronologisk ordning. Från tidigast (överst) till senast (nederst)!</p>
+
+        <div id="gameContainer">
+            <div class="round-info" id="roundInfo">Omgång 1: Sortera 3 händelser</div>
+
+            <div class="game-area">
+                <div class="events-pool">
+                    <h3>📦 Händelser att placera</h3>
+                    <div id="eventsPool"></div>
+                </div>
+
+                <div class="timeline-area">
+                    <h3>📅 Tidslinje (Tidigt → Sent)</h3>
+                    <div class="timeline" id="timeline"></div>
+                </div>
+            </div>
+
+            <button class="check-btn" id="checkBtn" onclick="checkOrder()" disabled>✓ Kontrollera ordningen</button>
+            <button class="next-btn" id="nextBtn" onclick="nextRound()">Nästa omgång →</button>
+        </div>
+
+        <div class="result-screen" id="resultScreen">
+            <h2>🎉 Bra jobbat!</h2>
+            <div class="result-score" id="finalScore">0</div>
+            <div id="highscoreNotice"></div>
+            <div class="result-stats">
+                <div class="result-stat">
+                    <div class="result-stat-value" id="perfectRounds">0</div>
+                    <div class="result-stat-label">Perfekta omgångar</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-stat-value" id="bestStreak">0</div>
+                    <div class="result-stat-label">Bästa streak</div>
+                </div>
+            </div>
+            <button class="play-again-btn" onclick="restartGame()">🔄 Spela igen</button>
+            <a href="index.html" class="home-btn">🏠 Hem</a>
+        </div>
+    </div>
+
+    <div class="streak-display hidden" id="streakDisplay">
+        🔥 <span id="currentStreak">0</span> rätt i rad!
+    </div>
+
+    <script>
+        const events = [
+            { year: 1718, text: "Karl XII dör och kungens envälde slutar" },
+            { year: 1719, text: "Frihetstiden börjar - riksdagen får makten" },
+            { year: 1741, text: "Hattarna startar krig mot Ryssland" },
+            { year: 1741, text: "Stora daldansen - bondeupproret" },
+            { year: 1743, text: "Adolf Fredrik väljs till kung av ryska regenten" },
+            { year: 1751, text: "Adolf Fredrik blir kung, gift med Lovisa Ulrika" },
+            { year: 1771, text: "Gustav III blir kung" },
+            { year: 1772, text: "Gustav III gör statskupp och tar makten" },
+            { year: 1772, text: "Gustavianska tiden börjar" },
+            { year: 1786, text: "Svenska Akademien grundas av Gustav III" },
+            { year: 1792, text: "Gustav III blir skjuten på maskeradbal" },
+            { year: 1700, text: "Upplysningstiden sprider nya idéer i Europa" },
+            { year: 1750, text: "Befolkningen ökar tack vare bättre jordbruk" },
+            { year: 1780, text: "Gustav III förbjuder tortyr som straff" },
+            { year: 1781, text: "Katoliker och judar får arbeta i vissa städer" }
+        ];
+
+        let currentRound = 1;
+        const TOTAL_ROUNDS = 5;
+        let score = 0;
+        let streak = 0;
+        let bestStreak = 0;
+        let perfectRounds = 0;
+        let currentEvents = [];
+        let placedEvents = [];
+        let draggedElement = null;
+
+        const STORAGE_KEY = 'svenskHistoria1700';
+
+        function getGameData() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            return data ? JSON.parse(data) : {
+                totalPoints: 0,
+                level: 1,
+                xp: 0,
+                gamesPlayed: 0,
+                highscores: { quiz: 0, memory: 0, timeline: 0, truefalse: 0 },
+                medals: { bronze: false, silver: false, gold: false, crown: false, star: false },
+                achievements: [],
+                lastPlayed: null,
+                streak: 0
+            };
+        }
+
+        function saveGameData(data) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function startGame() {
+            currentRound = 1;
+            score = 0;
+            streak = 0;
+            bestStreak = 0;
+            perfectRounds = 0;
+            updateDisplay();
+            startRound();
+
+            document.getElementById('gameContainer').style.display = 'block';
+            document.getElementById('resultScreen').style.display = 'none';
+        }
+
+        function startRound() {
+            // Number of events increases with rounds
+            const numEvents = Math.min(3 + currentRound - 1, 5);
+            document.getElementById('roundInfo').textContent = `Omgång ${currentRound}: Sortera ${numEvents} händelser`;
+            document.getElementById('roundNumber').textContent = `${currentRound}/${TOTAL_ROUNDS}`;
+
+            // Select unique events with different years
+            let availableEvents = shuffleArray(events);
+            currentEvents = [];
+            const usedYears = new Set();
+
+            for (const event of availableEvents) {
+                if (!usedYears.has(event.year) && currentEvents.length < numEvents) {
+                    currentEvents.push({ ...event });
+                    usedYears.add(event.year);
+                }
+            }
+
+            // If not enough unique years, allow duplicates
+            if (currentEvents.length < numEvents) {
+                for (const event of availableEvents) {
+                    if (currentEvents.length < numEvents && !currentEvents.find(e => e.text === event.text)) {
+                        currentEvents.push({ ...event });
+                    }
+                }
+            }
+
+            // Shuffle for display
+            currentEvents = shuffleArray(currentEvents);
+            placedEvents = [];
+
+            renderEvents();
+            renderTimeline();
+
+            document.getElementById('checkBtn').style.display = 'block';
+            document.getElementById('checkBtn').disabled = true;
+            document.getElementById('nextBtn').style.display = 'none';
+        }
+
+        function renderEvents() {
+            const pool = document.getElementById('eventsPool');
+            pool.innerHTML = '';
+
+            currentEvents.forEach((event, index) => {
+                if (!placedEvents.includes(index)) {
+                    const card = createEventCard(event, index);
+                    pool.appendChild(card);
+                }
+            });
+        }
+
+        function createEventCard(event, index, showYear = false) {
+            const card = document.createElement('div');
+            card.className = 'event-card';
+            card.dataset.index = index;
+            card.draggable = true;
+            card.innerHTML = `
+                <div class="event-year" style="display: ${showYear ? 'block' : 'none'}">År ${event.year}</div>
+                <div class="event-text">${event.text}</div>
+            `;
+
+            card.addEventListener('dragstart', handleDragStart);
+            card.addEventListener('dragend', handleDragEnd);
+
+            // Touch support
+            card.addEventListener('touchstart', handleTouchStart);
+            card.addEventListener('touchmove', handleTouchMove);
+            card.addEventListener('touchend', handleTouchEnd);
+
+            return card;
+        }
+
+        function renderTimeline() {
+            const timeline = document.getElementById('timeline');
+            timeline.innerHTML = '';
+
+            const numSlots = currentEvents.length;
+            for (let i = 0; i < numSlots; i++) {
+                const dropZone = document.createElement('div');
+                dropZone.className = 'drop-zone';
+                dropZone.dataset.slot = i;
+                dropZone.textContent = `${i + 1}. Dra hit`;
+
+                dropZone.addEventListener('dragover', handleDragOver);
+                dropZone.addEventListener('dragleave', handleDragLeave);
+                dropZone.addEventListener('drop', handleDrop);
+
+                timeline.appendChild(dropZone);
+            }
+        }
+
+        function handleDragStart(e) {
+            draggedElement = e.target;
+            e.target.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleDragEnd(e) {
+            e.target.classList.remove('dragging');
+            draggedElement = null;
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.target.classList.add('drag-over');
+        }
+
+        function handleDragLeave(e) {
+            e.target.classList.remove('drag-over');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            e.target.classList.remove('drag-over');
+
+            if (!draggedElement) return;
+
+            const slot = parseInt(e.target.dataset.slot);
+            const eventIndex = parseInt(draggedElement.dataset.index);
+
+            // If slot already has an event, return it to pool
+            const existingCard = e.target.querySelector('.event-card');
+            if (existingCard) {
+                const existingIndex = parseInt(existingCard.dataset.index);
+                placedEvents = placedEvents.filter(i => i !== existingIndex);
+            }
+
+            // Place the event
+            placedEvents.push(eventIndex);
+            const event = currentEvents[eventIndex];
+
+            e.target.classList.add('filled');
+            e.target.innerHTML = '';
+            const card = createEventCard(event, eventIndex);
+            card.dataset.slot = slot;
+            e.target.appendChild(card);
+
+            renderEvents();
+            updateCheckButton();
+        }
+
+        // Touch event handlers for mobile
+        let touchStartX, touchStartY;
+
+        function handleTouchStart(e) {
+            draggedElement = e.target.closest('.event-card');
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+            draggedElement.classList.add('dragging');
+        }
+
+        function handleTouchMove(e) {
+            e.preventDefault();
+        }
+
+        function handleTouchEnd(e) {
+            if (!draggedElement) return;
+
+            const touch = e.changedTouches[0];
+            const dropTarget = document.elementFromPoint(touch.clientX, touch.clientY);
+            const dropZone = dropTarget?.closest('.drop-zone');
+
+            if (dropZone) {
+                const slot = parseInt(dropZone.dataset.slot);
+                const eventIndex = parseInt(draggedElement.dataset.index);
+
+                placedEvents.push(eventIndex);
+                const event = currentEvents[eventIndex];
+
+                dropZone.classList.add('filled');
+                dropZone.innerHTML = '';
+                const card = createEventCard(event, eventIndex);
+                card.dataset.slot = slot;
+                dropZone.appendChild(card);
+
+                renderEvents();
+                updateCheckButton();
+            }
+
+            draggedElement.classList.remove('dragging');
+            draggedElement = null;
+        }
+
+        function updateCheckButton() {
+            const allPlaced = placedEvents.length === currentEvents.length;
+            document.getElementById('checkBtn').disabled = !allPlaced;
+        }
+
+        function checkOrder() {
+            const dropZones = document.querySelectorAll('.drop-zone');
+            const placedOrder = [];
+
+            dropZones.forEach(zone => {
+                const card = zone.querySelector('.event-card');
+                if (card) {
+                    const index = parseInt(card.dataset.index);
+                    placedOrder.push(currentEvents[index]);
+                }
+            });
+
+            // Check if order is correct (sorted by year)
+            const correctOrder = [...currentEvents].sort((a, b) => a.year - b.year);
+            let allCorrect = true;
+            let correctCount = 0;
+
+            dropZones.forEach((zone, i) => {
+                const card = zone.querySelector('.event-card');
+                if (card) {
+                    const index = parseInt(card.dataset.index);
+                    const event = currentEvents[index];
+
+                    // Show the year now that answer is checked
+                    const yearEl = card.querySelector('.event-year');
+                    if (yearEl) yearEl.style.display = 'block';
+
+                    if (event.year === correctOrder[i].year) {
+                        card.classList.add('correct');
+                        correctCount++;
+                    } else {
+                        card.classList.add('wrong');
+                        allCorrect = false;
+                    }
+                }
+            });
+
+            // Calculate score
+            const basePoints = correctCount * 50;
+            const bonusPoints = allCorrect ? 100 : 0;
+            const roundScore = basePoints + bonusPoints;
+            score += roundScore;
+
+            if (allCorrect) {
+                streak++;
+                perfectRounds++;
+                if (streak > bestStreak) bestStreak = streak;
+                playSound('correct');
+                showPointsPopup(`+${roundScore} PERFEKT!`);
+            } else {
+                streak = 0;
+                playSound('wrong');
+                showPointsPopup(`+${roundScore}`);
+            }
+
+            updateDisplay();
+
+            document.getElementById('checkBtn').style.display = 'none';
+            document.getElementById('nextBtn').style.display = 'block';
+
+            // Disable dragging
+            document.querySelectorAll('.event-card').forEach(card => {
+                card.draggable = false;
+                card.style.cursor = 'default';
+            });
+        }
+
+        function nextRound() {
+            currentRound++;
+            if (currentRound > TOTAL_ROUNDS) {
+                endGame();
+            } else {
+                startRound();
+            }
+        }
+
+        function updateDisplay() {
+            document.getElementById('currentScore').textContent = score;
+            document.getElementById('streakCount').textContent = streak;
+
+            const streakDisplay = document.getElementById('streakDisplay');
+            if (streak >= 2) {
+                streakDisplay.classList.remove('hidden');
+                document.getElementById('currentStreak').textContent = streak;
+            } else {
+                streakDisplay.classList.add('hidden');
+            }
+        }
+
+        function showPointsPopup(text) {
+            const popup = document.createElement('div');
+            popup.className = 'points-popup';
+            popup.textContent = text;
+            popup.style.left = '50%';
+            popup.style.top = '50%';
+            popup.style.transform = 'translate(-50%, -50%)';
+            document.body.appendChild(popup);
+            setTimeout(() => popup.remove(), 1000);
+        }
+
+        function playSound(type) {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            if (type === 'correct') {
+                oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime);
+                oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1);
+                oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2);
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.3);
+            } else if (type === 'wrong') {
+                oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+                oscillator.frequency.setValueAtTime(150, audioContext.currentTime + 0.1);
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.2);
+            }
+        }
+
+        function endGame() {
+            document.getElementById('gameContainer').style.display = 'none';
+            document.getElementById('resultScreen').style.display = 'block';
+            document.getElementById('streakDisplay').classList.add('hidden');
+
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('perfectRounds').textContent = perfectRounds;
+            document.getElementById('bestStreak').textContent = bestStreak;
+
+            // Save progress
+            const data = getGameData();
+            const isHighscore = score > data.highscores.timeline;
+
+            if (isHighscore) {
+                data.highscores.timeline = score;
+                document.getElementById('highscoreNotice').innerHTML = '<div class="new-highscore">🏆 NYTT HIGHSCORE!</div>';
+            } else {
+                document.getElementById('highscoreNotice').textContent = `Tidigare bästa: ${data.highscores.timeline}`;
+            }
+
+            data.totalPoints += score;
+            data.xp += score;
+            data.gamesPlayed++;
+
+            // Check for level up
+            while (data.xp >= data.level * 500) {
+                data.xp -= data.level * 500;
+                data.level++;
+            }
+
+            // Update streak
+            const today = new Date().toDateString();
+            const lastPlayed = data.lastPlayed ? new Date(data.lastPlayed).toDateString() : null;
+            const yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+
+            if (!lastPlayed || lastPlayed !== today) {
+                if (lastPlayed === yesterday.toDateString()) {
+                    data.streak++;
+                } else if (lastPlayed !== today) {
+                    data.streak = 1;
+                }
+            }
+            data.lastPlayed = new Date().toISOString();
+
+            saveGameData(data);
+        }
+
+        function restartGame() {
+            startGame();
+        }
+
+        // Start game on load
+        document.addEventListener('DOMContentLoaded', startGame);
+    </script>
+</body>
+</html>

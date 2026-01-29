@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✅ Sant eller Falskt - Svensk Historia 1700-talet</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .stats-display {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .stat-label {
+            font-size: 0.8em;
+            color: #aaa;
+        }
+
+        h1 {
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.8em;
+        }
+
+        .instructions {
+            text-align: center;
+            color: #aaa;
+            margin-bottom: 20px;
+        }
+
+        .lives-display {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+            font-size: 2em;
+        }
+
+        .life {
+            transition: all 0.3s;
+        }
+
+        .life.lost {
+            opacity: 0.3;
+            transform: scale(0.8);
+        }
+
+        .timer-circle {
+            width: 120px;
+            height: 120px;
+            margin: 20px auto;
+            position: relative;
+        }
+
+        .timer-circle svg {
+            transform: rotate(-90deg);
+        }
+
+        .timer-circle circle {
+            fill: none;
+            stroke-width: 8;
+        }
+
+        .timer-bg {
+            stroke: rgba(255, 255, 255, 0.1);
+        }
+
+        .timer-progress {
+            stroke: #4CAF50;
+            stroke-dasharray: 339.292;
+            stroke-dashoffset: 0;
+            transition: stroke-dashoffset 0.1s linear, stroke 0.3s;
+        }
+
+        .timer-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .game-area {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 40px;
+            margin-top: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .statement {
+            font-size: 1.5em;
+            text-align: center;
+            margin: 30px 0;
+            line-height: 1.5;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .buttons-container {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .answer-btn {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: none;
+            font-size: 1.5em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .true-btn {
+            background: linear-gradient(145deg, #4CAF50, #2E7D32);
+            color: white;
+        }
+
+        .false-btn {
+            background: linear-gradient(145deg, #f44336, #c62828);
+            color: white;
+        }
+
+        .answer-btn:hover:not(:disabled) {
+            transform: scale(1.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .answer-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .answer-btn.correct {
+            animation: correctPulse 0.5s ease;
+            box-shadow: 0 0 30px rgba(76, 175, 80, 0.8);
+        }
+
+        .answer-btn.wrong {
+            animation: wrongShake 0.5s ease;
+            box-shadow: 0 0 30px rgba(244, 67, 54, 0.8);
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-15px); }
+            75% { transform: translateX(15px); }
+        }
+
+        .answer-icon {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .feedback {
+            text-align: center;
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 15px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .feedback.correct {
+            background: rgba(76, 175, 80, 0.2);
+            border: 1px solid #4CAF50;
+        }
+
+        .feedback.wrong {
+            background: rgba(244, 67, 54, 0.2);
+            border: 1px solid #f44336;
+        }
+
+        .result-screen {
+            text-align: center;
+            display: none;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 40px;
+            margin-top: 20px;
+        }
+
+        .result-screen h2 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        .result-score {
+            font-size: 4em;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ffd700, #ff8c00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 20px 0;
+        }
+
+        .result-stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .result-stat {
+            text-align: center;
+        }
+
+        .result-stat-value {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .result-stat-label {
+            color: #aaa;
+        }
+
+        .new-highscore {
+            background: linear-gradient(45deg, #ffd700, #ff8c00);
+            padding: 10px 30px;
+            border-radius: 20px;
+            display: inline-block;
+            margin: 20px 0;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .play-again-btn {
+            background: linear-gradient(45deg, #4CAF50, #8BC34A);
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            color: white;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s;
+        }
+
+        .play-again-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 20px rgba(76, 175, 80, 0.5);
+        }
+
+        .home-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 15px 40px;
+            border-radius: 25px;
+            color: white;
+            font-size: 1.2em;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .home-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .streak-display {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: linear-gradient(45deg, #ff9800, #ff5722);
+            padding: 15px 25px;
+            border-radius: 15px;
+            font-weight: bold;
+            box-shadow: 0 5px 20px rgba(255, 87, 34, 0.4);
+            transition: all 0.3s;
+            z-index: 50;
+        }
+
+        .streak-display.hidden {
+            opacity: 0;
+            transform: translateX(100px);
+        }
+
+        .points-popup {
+            position: fixed;
+            font-size: 3em;
+            font-weight: bold;
+            pointer-events: none;
+            animation: floatUp 1s ease forwards;
+            z-index: 100;
+        }
+
+        .points-popup.positive {
+            color: #4CAF50;
+        }
+
+        .points-popup.negative {
+            color: #f44336;
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -150%) scale(1.5); }
+        }
+
+        .multiplier {
+            font-size: 1.2em;
+            color: #ffd700;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 500px) {
+            .answer-btn {
+                width: 120px;
+                height: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="index.html" class="back-btn">← Tillbaka</a>
+            <div class="stats-display">
+                <div class="stat">
+                    <div class="stat-value" id="currentScore">0</div>
+                    <div class="stat-label">Poäng</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="questionNum">1</div>
+                    <div class="stat-label">Fråga</div>
+                </div>
+            </div>
+        </header>
+
+        <h1>✅ Sant eller Falskt - Svara snabbt!</h1>
+        <p class="instructions">Läs påståendet och avgör snabbt om det är sant eller falskt. Ju snabbare du svarar, desto fler poäng!</p>
+
+        <div class="lives-display" id="livesDisplay">
+            <span class="life">❤️</span>
+            <span class="life">❤️</span>
+            <span class="life">❤️</span>
+        </div>
+
+        <div class="game-area" id="gameArea">
+            <div class="timer-circle">
+                <svg width="120" height="120">
+                    <circle class="timer-bg" cx="60" cy="60" r="54"></circle>
+                    <circle class="timer-progress" id="timerProgress" cx="60" cy="60" r="54"></circle>
+                </svg>
+                <div class="timer-text" id="timerText">10</div>
+            </div>
+
+            <div class="statement" id="statement">Laddar...</div>
+
+            <div class="multiplier" id="multiplier">Poängmultiplikator: x1.0</div>
+
+            <div class="buttons-container">
+                <button class="answer-btn true-btn" onclick="answer(true)">
+                    <span class="answer-icon">✓</span>
+                    SANT
+                </button>
+                <button class="answer-btn false-btn" onclick="answer(false)">
+                    <span class="answer-icon">✗</span>
+                    FALSKT
+                </button>
+            </div>
+
+            <div class="feedback" id="feedback"></div>
+        </div>
+
+        <div class="result-screen" id="resultScreen">
+            <h2 id="resultTitle">🎉 Bra jobbat!</h2>
+            <div class="result-score" id="finalScore">0</div>
+            <div id="highscoreNotice"></div>
+            <div class="result-stats">
+                <div class="result-stat">
+                    <div class="result-stat-value" id="correctCount">0</div>
+                    <div class="result-stat-label">Rätt svar</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-stat-value" id="bestStreak">0</div>
+                    <div class="result-stat-label">Bästa streak</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-stat-value" id="avgTime">0s</div>
+                    <div class="result-stat-label">Snittid</div>
+                </div>
+            </div>
+            <button class="play-again-btn" onclick="restartGame()">🔄 Spela igen</button>
+            <a href="index.html" class="home-btn">🏠 Hem</a>
+        </div>
+    </div>
+
+    <div class="streak-display hidden" id="streakDisplay">
+        🔥 <span id="streakCount">0</span> i rad!
+    </div>
+
+    <script>
+        const statements = [
+            { text: "Under frihetstiden hade kungen all makt i Sverige.", isTrue: false, explanation: "Under frihetstiden (1719-1772) var det riksdagen som hade mest makt, inte kungen." },
+            { text: "Frihetstiden varade från 1719 till 1772.", isTrue: true, explanation: "Korrekt! Frihetstiden började 1719 och slutade 1772." },
+            { text: "De fyra stånden i riksdagen var adel, präster, borgare och bönder.", isTrue: true, explanation: "Rätt! De fyra stånden var adel, präster, borgare och bönder." },
+            { text: "Alla bönder fick vara med i riksdagen.", isTrue: false, explanation: "Bara bönder som ägde sin egen jord fick vara med i riksdagen." },
+            { text: "Riksdagen träffades varje år under frihetstiden.", isTrue: false, explanation: "Riksdagen träffades var tredje år, inte varje år." },
+            { text: "Hattarna och mössorna var två politiska grupper under frihetstiden.", isTrue: true, explanation: "Korrekt! De kan jämföras med dagens partier." },
+            { text: "Stora daldansen var en glad fest i Dalarna.", isTrue: false, explanation: "Stora daldansen var ett uppror där tusentals män tågade till Stockholm för att visa missnöje." },
+            { text: "Den ryska regenten fick bestämma vem som skulle bli Sveriges kung efter kriget.", isTrue: true, explanation: "Rätt! Hon valde sin släkting Adolf Fredrik." },
+            { text: "Under upplysningstiden var det viktigt att följa gamla traditioner.", isTrue: false, explanation: "Under upplysningstiden satsade man på vetenskap och kunskap istället för gamla traditioner." },
+            { text: "Importvaror är varor som Sverige sålde till andra länder.", isTrue: false, explanation: "Importvaror är varor som Sverige köpte från andra länder. Exportvaror är det man säljer." },
+            { text: "Sverige exporterade järn, koppar, tjära och trä under 1700-talet.", isTrue: true, explanation: "Korrekt! Det var några av Sveriges viktigaste exportvaror." },
+            { text: "Självhushållning betyder att man själv tillverkar det mesta man behöver.", isTrue: true, explanation: "Rätt! Bondefamiljer var självhushållande och tillverkade mat, kläder och redskap." },
+            { text: "Nybyggare var bönder som flyttade till Norrlands inland.", isTrue: true, explanation: "Korrekt! De bosatte sig på platser som tidigare varit obebodda." },
+            { text: "En bergsman var en adelsman som bodde i bergen.", isTrue: false, explanation: "En bergsman var en bonde som arbetade med gruvbrytning och järntillverkning." },
+            { text: "I fattigstugan kunde fattiga och sjuka bo.", isTrue: true, explanation: "Rätt! Alla socknar hade en fattigstuga för fattiga och sjuka." },
+            { text: "Gustav III blev kung år 1771.", isTrue: true, explanation: "Korrekt! Han gjorde sedan en statskupp 1772." },
+            { text: "Gustav III tog makten genom ett demokratiskt val.", isTrue: false, explanation: "Gustav III gjorde en statskupp med hjälp av militären." },
+            { text: "Gustav III förbjöd tortyr.", isTrue: true, explanation: "Rätt! Det var en av hans upplysta reformer." },
+            { text: "Svenska Akademien grundades av Karl XII.", isTrue: false, explanation: "Svenska Akademien grundades av Gustav III." },
+            { text: "Svenska Akademien delar idag ut Nobelpriset i litteratur.", isTrue: true, explanation: "Korrekt!" },
+            { text: "Gustav III dog av naturliga orsaker.", isTrue: false, explanation: "Gustav III blev skjuten till döds på en maskeradbal 1792." },
+            { text: "Envälde betyder att en person har all makt.", isTrue: true, explanation: "Rätt! Till exempel kungen i ett envälde." },
+            { text: "Ett privilegium är ett straff.", isTrue: false, explanation: "Ett privilegium är en särskild fördel som bara vissa har." },
+            { text: "En reform är en förändring i samhället till det bättre.", isTrue: true, explanation: "Korrekt!" },
+            { text: "Arrende är hyra för att använda någon annans mark.", isTrue: true, explanation: "Rätt!" },
+            { text: "Befolkningen minskade under 1700-talet på grund av många krig.", isTrue: false, explanation: "Befolkningen ökade tack vare bättre jordbruk, varmare klimat och färre krig." },
+            { text: "Ryssland ockuperade hela Finland under kriget 1741.", isTrue: true, explanation: "Korrekt! Det var när hattarna startade krig mot Ryssland." },
+            { text: "Gustav III var en omtyckt kung under hela sin regeringstid.", isTrue: false, explanation: "Till en början var han omtyckt, men senare tyckte folk att han var slösaktig." },
+            { text: "Dödsstraff för häxeri togs bort av Gustav III.", isTrue: true, explanation: "Rätt! Det var en av hans upplysta reformer." },
+            { text: "Karl XII:s död 1718 ledde till att frihetstiden började.", isTrue: true, explanation: "Korrekt! Efter hans död slutade kungens envälde." }
+        ];
+
+        let currentIndex = 0;
+        let score = 0;
+        let lives = 3;
+        let streak = 0;
+        let bestStreak = 0;
+        let correctAnswers = 0;
+        let totalTime = 0;
+        let questionCount = 0;
+        let timeLeft = 10;
+        let timerInterval;
+        let canAnswer = true;
+        let shuffledStatements = [];
+
+        const STORAGE_KEY = 'svenskHistoria1700';
+        const TIME_PER_QUESTION = 10;
+
+        function getGameData() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            return data ? JSON.parse(data) : {
+                totalPoints: 0,
+                level: 1,
+                xp: 0,
+                gamesPlayed: 0,
+                highscores: { quiz: 0, memory: 0, timeline: 0, truefalse: 0 },
+                medals: { bronze: false, silver: false, gold: false, crown: false, star: false },
+                achievements: [],
+                lastPlayed: null,
+                streak: 0
+            };
+        }
+
+        function saveGameData(data) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function startGame() {
+            shuffledStatements = shuffleArray(statements);
+            currentIndex = 0;
+            score = 0;
+            lives = 3;
+            streak = 0;
+            bestStreak = 0;
+            correctAnswers = 0;
+            totalTime = 0;
+            questionCount = 0;
+
+            updateLives();
+            updateDisplay();
+            showQuestion();
+
+            document.getElementById('gameArea').style.display = 'block';
+            document.getElementById('resultScreen').style.display = 'none';
+        }
+
+        function showQuestion() {
+            if (currentIndex >= shuffledStatements.length) {
+                shuffledStatements = shuffleArray(statements);
+                currentIndex = 0;
+            }
+
+            const statement = shuffledStatements[currentIndex];
+            document.getElementById('statement').textContent = statement.text;
+            document.getElementById('feedback').style.display = 'none';
+
+            // Reset buttons
+            document.querySelectorAll('.answer-btn').forEach(btn => {
+                btn.disabled = false;
+                btn.classList.remove('correct', 'wrong');
+            });
+
+            canAnswer = true;
+            startTimer();
+            questionCount++;
+            document.getElementById('questionNum').textContent = questionCount;
+        }
+
+        function startTimer() {
+            timeLeft = TIME_PER_QUESTION;
+            updateTimerDisplay();
+
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft -= 0.1;
+                updateTimerDisplay();
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timeOut();
+                }
+            }, 100);
+        }
+
+        function updateTimerDisplay() {
+            document.getElementById('timerText').textContent = Math.ceil(timeLeft);
+
+            // Update circular progress
+            const progress = document.getElementById('timerProgress');
+            const circumference = 339.292; // 2 * PI * 54
+            const offset = circumference * (1 - timeLeft / TIME_PER_QUESTION);
+            progress.style.strokeDashoffset = offset;
+
+            // Color based on time
+            if (timeLeft <= 3) {
+                progress.style.stroke = '#f44336';
+            } else if (timeLeft <= 5) {
+                progress.style.stroke = '#ff9800';
+            } else {
+                progress.style.stroke = '#4CAF50';
+            }
+
+            // Update multiplier display
+            const multiplier = getMultiplier();
+            document.getElementById('multiplier').textContent = `Poängmultiplikator: x${multiplier.toFixed(1)}`;
+        }
+
+        function getMultiplier() {
+            // Higher multiplier for faster answers
+            return 1 + (timeLeft / TIME_PER_QUESTION) * 2;
+        }
+
+        function timeOut() {
+            if (!canAnswer) return;
+            canAnswer = false;
+
+            lives--;
+            streak = 0;
+            updateLives();
+            updateStreakDisplay();
+
+            const statement = shuffledStatements[currentIndex];
+            showFeedback(false, statement.explanation, statement.isTrue);
+            playSound('wrong');
+
+            if (lives <= 0) {
+                setTimeout(endGame, 2000);
+            } else {
+                setTimeout(nextQuestion, 2000);
+            }
+        }
+
+        function answer(userAnswer) {
+            if (!canAnswer) return;
+            canAnswer = false;
+            clearInterval(timerInterval);
+
+            const statement = shuffledStatements[currentIndex];
+            const isCorrect = userAnswer === statement.isTrue;
+            const answerTime = TIME_PER_QUESTION - timeLeft;
+            totalTime += answerTime;
+
+            // Highlight buttons
+            const buttons = document.querySelectorAll('.answer-btn');
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (isCorrect) {
+                const multiplier = getMultiplier();
+                const points = Math.floor(100 * multiplier);
+                score += points;
+                streak++;
+                correctAnswers++;
+
+                if (streak > bestStreak) bestStreak = streak;
+
+                const clickedBtn = userAnswer ? buttons[0] : buttons[1];
+                clickedBtn.classList.add('correct');
+
+                showFeedback(true, statement.explanation);
+                showPointsPopup(points, true);
+                playSound('correct');
+            } else {
+                lives--;
+                streak = 0;
+
+                const clickedBtn = userAnswer ? buttons[0] : buttons[1];
+                clickedBtn.classList.add('wrong');
+
+                showFeedback(false, statement.explanation, statement.isTrue);
+                playSound('wrong');
+            }
+
+            updateLives();
+            updateDisplay();
+            updateStreakDisplay();
+
+            if (lives <= 0) {
+                setTimeout(endGame, 2000);
+            } else {
+                setTimeout(nextQuestion, 2000);
+            }
+        }
+
+        function showFeedback(isCorrect, explanation, correctAnswer = null) {
+            const feedback = document.getElementById('feedback');
+            feedback.className = 'feedback ' + (isCorrect ? 'correct' : 'wrong');
+
+            let html = isCorrect ? '✓ Rätt! ' : '✗ Fel! ';
+            if (!isCorrect && correctAnswer !== null) {
+                html += `Rätt svar: <strong>${correctAnswer ? 'SANT' : 'FALSKT'}</strong>. `;
+            }
+            html += explanation;
+
+            feedback.innerHTML = html;
+            feedback.style.display = 'block';
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            showQuestion();
+        }
+
+        function updateLives() {
+            const livesEl = document.querySelectorAll('.life');
+            livesEl.forEach((life, index) => {
+                if (index >= lives) {
+                    life.classList.add('lost');
+                } else {
+                    life.classList.remove('lost');
+                }
+            });
+        }
+
+        function updateDisplay() {
+            document.getElementById('currentScore').textContent = score;
+        }
+
+        function updateStreakDisplay() {
+            const display = document.getElementById('streakDisplay');
+            if (streak >= 3) {
+                display.classList.remove('hidden');
+                document.getElementById('streakCount').textContent = streak;
+            } else {
+                display.classList.add('hidden');
+            }
+        }
+
+        function showPointsPopup(points, positive) {
+            const popup = document.createElement('div');
+            popup.className = 'points-popup ' + (positive ? 'positive' : 'negative');
+            popup.textContent = (positive ? '+' : '') + points;
+            popup.style.left = '50%';
+            popup.style.top = '40%';
+            document.body.appendChild(popup);
+            setTimeout(() => popup.remove(), 1000);
+        }
+
+        function playSound(type) {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            if (type === 'correct') {
+                oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime);
+                oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1);
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.2);
+            } else if (type === 'wrong') {
+                oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+                oscillator.frequency.setValueAtTime(150, audioContext.currentTime + 0.1);
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.2);
+            }
+        }
+
+        function endGame() {
+            clearInterval(timerInterval);
+            document.getElementById('gameArea').style.display = 'none';
+            document.getElementById('resultScreen').style.display = 'block';
+            document.getElementById('streakDisplay').classList.add('hidden');
+
+            // Set title based on performance
+            const title = document.getElementById('resultTitle');
+            if (correctAnswers >= 15) {
+                title.textContent = '🏆 Fantastiskt!';
+            } else if (correctAnswers >= 10) {
+                title.textContent = '🎉 Bra jobbat!';
+            } else if (correctAnswers >= 5) {
+                title.textContent = '👍 Bra försök!';
+            } else {
+                title.textContent = '💪 Öva mer!';
+            }
+
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('correctCount').textContent = correctAnswers;
+            document.getElementById('bestStreak').textContent = bestStreak;
+            document.getElementById('avgTime').textContent = questionCount > 0
+                ? (totalTime / questionCount).toFixed(1) + 's'
+                : '0s';
+
+            // Save progress
+            const data = getGameData();
+            const isHighscore = score > data.highscores.truefalse;
+
+            if (isHighscore) {
+                data.highscores.truefalse = score;
+                document.getElementById('highscoreNotice').innerHTML = '<div class="new-highscore">🏆 NYTT HIGHSCORE!</div>';
+            } else {
+                document.getElementById('highscoreNotice').textContent = `Tidigare bästa: ${data.highscores.truefalse}`;
+            }
+
+            data.totalPoints += score;
+            data.xp += score;
+            data.gamesPlayed++;
+
+            // Check for level up
+            while (data.xp >= data.level * 500) {
+                data.xp -= data.level * 500;
+                data.level++;
+            }
+
+            // Update streak
+            const today = new Date().toDateString();
+            const lastPlayed = data.lastPlayed ? new Date(data.lastPlayed).toDateString() : null;
+            const yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+
+            if (!lastPlayed || lastPlayed !== today) {
+                if (lastPlayed === yesterday.toDateString()) {
+                    data.streak++;
+                } else if (lastPlayed !== today) {
+                    data.streak = 1;
+                }
+            }
+            data.lastPlayed = new Date().toISOString();
+
+            saveGameData(data);
+        }
+
+        function restartGame() {
+            startGame();
+        }
+
+        // Start game on load
+        document.addEventListener('DOMContentLoaded', startGame);
+    </script>
+</body>
+</html>

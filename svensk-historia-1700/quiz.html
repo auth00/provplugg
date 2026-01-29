@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧠 Kunskapsquiz - Svensk Historia 1700-talet</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: white;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .stats-display {
+            display: flex;
+            gap: 20px;
+        }
+
+        .stat {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .stat-label {
+            font-size: 0.8em;
+            color: #aaa;
+        }
+
+        .game-area {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 40px;
+            margin-top: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .question-counter {
+            text-align: center;
+            color: #aaa;
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            height: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .question-text {
+            font-size: 1.4em;
+            text-align: center;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .answers-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .answer-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 15px;
+            color: white;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+        }
+
+        .answer-btn:hover:not(.disabled) {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 200, 100, 0.5);
+            transform: translateX(10px);
+        }
+
+        .answer-btn.correct {
+            background: rgba(76, 175, 80, 0.5);
+            border-color: #4CAF50;
+            animation: correctPulse 0.5s ease;
+        }
+
+        .answer-btn.wrong {
+            background: rgba(244, 67, 54, 0.5);
+            border-color: #f44336;
+            animation: shake 0.5s ease;
+        }
+
+        .answer-btn.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .streak-bonus {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3em;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+            pointer-events: none;
+            opacity: 0;
+            animation: streakPop 1s ease forwards;
+        }
+
+        @keyframes streakPop {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            20% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1) translateY(-50px); }
+        }
+
+        .timer-bar {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            height: 8px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .timer-fill {
+            background: linear-gradient(90deg, #ff6b6b, #ffd700);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.1s linear;
+        }
+
+        .result-screen {
+            text-align: center;
+            display: none;
+        }
+
+        .result-screen h2 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        .result-score {
+            font-size: 4em;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ffd700, #ff8c00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 20px 0;
+        }
+
+        .result-stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        .result-stat {
+            text-align: center;
+        }
+
+        .result-stat-value {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .result-stat-label {
+            color: #aaa;
+        }
+
+        .new-highscore {
+            background: linear-gradient(45deg, #ffd700, #ff8c00);
+            padding: 10px 30px;
+            border-radius: 20px;
+            display: inline-block;
+            margin: 20px 0;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .play-again-btn {
+            background: linear-gradient(45deg, #4CAF50, #8BC34A);
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            color: white;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s;
+        }
+
+        .play-again-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 20px rgba(76, 175, 80, 0.5);
+        }
+
+        .home-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 15px 40px;
+            border-radius: 25px;
+            color: white;
+            font-size: 1.2em;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .home-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .combo-display {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: linear-gradient(45deg, #ff9800, #ff5722);
+            padding: 15px 25px;
+            border-radius: 15px;
+            font-weight: bold;
+            box-shadow: 0 5px 20px rgba(255, 87, 34, 0.4);
+            transition: all 0.3s;
+        }
+
+        .combo-display.hidden {
+            opacity: 0;
+            transform: translateX(100px);
+        }
+
+        .explanation {
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 4px solid #4CAF50;
+            padding: 15px 20px;
+            margin-top: 20px;
+            border-radius: 0 10px 10px 0;
+            display: none;
+        }
+
+        .next-btn {
+            background: linear-gradient(45deg, #2196F3, #03A9F4);
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            color: white;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+            display: none;
+        }
+
+        .next-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(33, 150, 243, 0.5);
+        }
+
+        .points-popup {
+            position: fixed;
+            font-size: 2em;
+            font-weight: bold;
+            color: #4CAF50;
+            pointer-events: none;
+            animation: floatUp 1s ease forwards;
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-50px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="index.html" class="back-btn">← Tillbaka</a>
+            <div class="stats-display">
+                <div class="stat">
+                    <div class="stat-value" id="currentScore">0</div>
+                    <div class="stat-label">Poäng</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="comboMultiplier">x1</div>
+                    <div class="stat-label">Combo</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="game-area" id="gameArea">
+            <div class="question-counter" id="questionCounter">Fråga 1 av 15</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+            <div class="timer-bar">
+                <div class="timer-fill" id="timerFill" style="width: 100%"></div>
+            </div>
+            <div class="question-text" id="questionText">Laddar fråga...</div>
+            <div class="answers-grid" id="answersGrid"></div>
+            <div class="explanation" id="explanation"></div>
+            <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Nästa fråga →</button>
+        </div>
+
+        <div class="result-screen" id="resultScreen">
+            <h2>🎉 Bra jobbat!</h2>
+            <div class="result-score" id="finalScore">0</div>
+            <div id="highscoreNotice"></div>
+            <div class="result-stats">
+                <div class="result-stat">
+                    <div class="result-stat-value" id="correctCount">0</div>
+                    <div class="result-stat-label">Rätt svar</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-stat-value" id="maxCombo">0</div>
+                    <div class="result-stat-label">Max combo</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-stat-value" id="accuracy">0%</div>
+                    <div class="result-stat-label">Träffsäkerhet</div>
+                </div>
+            </div>
+            <button class="play-again-btn" onclick="restartGame()">🔄 Spela igen</button>
+            <a href="index.html" class="home-btn">🏠 Hem</a>
+        </div>
+    </div>
+
+    <div class="combo-display hidden" id="comboDisplay">
+        🔥 <span id="comboCount">0</span> i rad!
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Vad hände efter Karl XII:s död?",
+                answers: ["Kungens envälde slutade", "Sverige blev republik", "Danmark erövrade Sverige", "Ny kung med ännu mer makt"],
+                correct: 0,
+                explanation: "Efter Karl XII:s död 1718 slutade kungens envälde och makten övergick till riksdagen."
+            },
+            {
+                question: "Vilka var de fyra stånden i riksdagen?",
+                answers: ["Adel, präster, borgare, bönder", "Kungar, riddare, munkar, slavar", "Rika, fattiga, gamla, unga", "Soldater, bönder, präster, handelsmän"],
+                correct: 0,
+                explanation: "De fyra stånden var adel, präster, borgare och bönder (bara de som ägde sin egen jord)."
+            },
+            {
+                question: "Hur ofta träffades riksdagen under frihetstiden?",
+                answers: ["Var tredje år", "Varje år", "Var tionde år", "Varje månad"],
+                correct: 0,
+                explanation: "Riksdagen träffades var tredje år för att ta beslut om viktiga saker som skatter och lagar."
+            },
+            {
+                question: "Vad hette de två politiska grupperna under frihetstiden?",
+                answers: ["Hattarna och mössorna", "Röda och blå", "Höger och vänster", "Kung och folk"],
+                correct: 0,
+                explanation: "De två politiska grupperna var hattarna och mössorna, som kan jämföras med dagens partier."
+            },
+            {
+                question: "Vad kallas upproret där tusentals män tågade till Stockholm?",
+                answers: ["Stora daldansen", "Stockholmsupproret", "Bondemarschen", "Frihetskriget"],
+                correct: 0,
+                explanation: "Upproret kallas 'stora daldansen' - tusentals män tågade från Dalarna till Stockholm för att visa missnöje."
+            },
+            {
+                question: "Vem fick bestämma vem som skulle bli Sveriges nästa kung efter kriget mot Ryssland?",
+                answers: ["Den ryska regenten", "Riksdagen", "Adeln", "Folket"],
+                correct: 0,
+                explanation: "Den ryska regenten gick med på att lämna tillbaka Finland om hon fick bestämma nästa kung - hon valde sin släkting Adolf Fredrik."
+            },
+            {
+                question: "Vad var viktigt under upplysningstiden?",
+                answers: ["Att vara nyfiken och lära sig mer", "Att följa gamla traditioner", "Att kungen hade all makt", "Att bara adeln fick bestämma"],
+                correct: 0,
+                explanation: "Under upplysningstiden var det viktigt att vara nyfiken, tänka själv och satsa på vetenskap istället för gamla traditioner."
+            },
+            {
+                question: "Vad är importvaror?",
+                answers: ["Varor som Sverige köpte från andra länder", "Varor som Sverige sålde till andra länder", "Varor som bara adeln kunde köpa", "Varor som var förbjudna"],
+                correct: 0,
+                explanation: "Importvaror var sådant som Sverige köpte från andra länder, t.ex. kryddor, salt, socker, te, kaffe."
+            },
+            {
+                question: "Vilka var exempel på svenska exportvaror?",
+                answers: ["Järn, koppar, tjära och trä", "Kryddor, salt och socker", "Te och kaffe", "Silke och guld"],
+                correct: 0,
+                explanation: "Sverige exporterade (sålde till andra länder) järn, koppar, tjära och trä."
+            },
+            {
+                question: "Vad betyder 'självhushållande'?",
+                answers: ["Att man själv tillverkar det mesta man behöver", "Att man är rik", "Att man bor ensam", "Att man inte har några djur"],
+                correct: 0,
+                explanation: "Självhushållande betyder att bondefamiljerna själva tillverkade det mesta de behövde som mat, kläder och redskap."
+            },
+            {
+                question: "Vad kallades bönder som flyttade till Norrlands inland?",
+                answers: ["Nybyggare", "Bergsmän", "Jordlösa", "Adelsmän"],
+                correct: 0,
+                explanation: "Bönder som flyttade till Norrlands inland för att bruka jorden där kallades nybyggare."
+            },
+            {
+                question: "Vad är en bergsman?",
+                answers: ["Bonde som arbetade med gruvbrytning", "En präst i bergen", "En adelsman", "En fattig tiggare"],
+                correct: 0,
+                explanation: "En bergsman var en bonde som ägde gruvor och arbetade med att bryta järnmalm för att sedan sälja."
+            },
+            {
+                question: "Vart kunde fattiga och sjuka bo om de inte hade släktingar?",
+                answers: ["I fattigstugan", "I kungapalatset", "I skolan", "I kyrkan"],
+                correct: 0,
+                explanation: "Alla socknar hade en fattigstuga där fattiga och sjuka kunde bosätta sig."
+            },
+            {
+                question: "När började den gustavianska tiden?",
+                answers: ["1772", "1719", "1800", "1700"],
+                correct: 0,
+                explanation: "Den gustavianska tiden började 1772 när Gustav III tog makten."
+            },
+            {
+                question: "Hur tog Gustav III makten?",
+                answers: ["Genom en statskupp med hjälp av militären", "Genom ett demokratiskt val", "Han ärvde makten", "Han köpte kronan"],
+                correct: 0,
+                explanation: "Gustav III gjorde en statskupp med hjälp av militären och möttes inte av något motstånd."
+            },
+            {
+                question: "Vilken av dessa reformer införde Gustav III?",
+                answers: ["Tortyr förbjöds", "Alla fick rösta", "Adeln fick mer makt", "Bönderna förlorade sin jord"],
+                correct: 0,
+                explanation: "Gustav III förbjöd tortyr som en av sina upplysta reformer."
+            },
+            {
+                question: "Vad grundade Gustav III?",
+                answers: ["Svenska Akademien", "Stockholms universitet", "Riksbanken", "Polisen"],
+                correct: 0,
+                explanation: "Gustav III grundade Svenska Akademien som idag är mest känd för att dela ut Nobelpriset i litteratur."
+            },
+            {
+                question: "Hur dog Gustav III?",
+                answers: ["Han blev skjuten på en maskeradbal", "Han dog av sjukdom", "Han drunknade", "Han dog i krig"],
+                correct: 0,
+                explanation: "Gustav III blev skjuten till döds år 1792 på en maskeradbal i Operan i Stockholm."
+            },
+            {
+                question: "Vad betyder 'envälde'?",
+                answers: ["När en person har all makt", "När alla har lika makt", "När ingen har makt", "När riksdagen bestämmer"],
+                correct: 0,
+                explanation: "Envälde betyder att en person, till exempel kungen, har all makt."
+            },
+            {
+                question: "Vad är ett 'privilegium'?",
+                answers: ["En särskild fördel som bara vissa har", "Ett straff", "En skatt", "En lag"],
+                correct: 0,
+                explanation: "Ett privilegium är en särskild fördel som bara vissa personer har, t.ex. adeln."
+            },
+            {
+                question: "Vad betyder 'arrende'?",
+                answers: ["Hyra som betalas för att använda andras mark", "En typ av mat", "Ett vapen", "En fest"],
+                correct: 0,
+                explanation: "Arrende är hyra som betalas för att få använda någon annans mark."
+            },
+            {
+                question: "Vad är en 'socken'?",
+                answers: ["Äldre indelning på landsbygden runt en kyrka", "En typ av klädesplagg", "En maträtt", "Ett djur"],
+                correct: 0,
+                explanation: "En socken är en äldre indelning på landsbygden runt en kyrka."
+            },
+            {
+                question: "Vad är en 'reform'?",
+                answers: ["En förändring i samhället till det bättre", "En fest", "Ett krig", "En sjukdom"],
+                correct: 0,
+                explanation: "En reform är en förändring i samhället till det bättre."
+            },
+            {
+                question: "Varför ökade befolkningen under 1700-talet?",
+                answers: ["Bättre jordbruk, varmare klimat och mindre krig", "Fler invandrare", "Magiska trolldrycker", "Kungens befallning"],
+                correct: 0,
+                explanation: "Befolkningen ökade på grund av bättre jordbruk, varmare klimat och att Sverige inte krigade lika mycket som tidigare."
+            },
+            {
+                question: "Vilket land ockuperade hela Finland under kriget mot hattarna?",
+                answers: ["Ryssland", "Danmark", "Norge", "Tyskland"],
+                correct: 0,
+                explanation: "Ryssland ockuperade hela Finland under kriget som hattarna startade 1741."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let combo = 0;
+        let maxCombo = 0;
+        let correctAnswers = 0;
+        let timeLeft = 100;
+        let timerInterval;
+        let shuffledQuestions = [];
+        const QUESTIONS_PER_GAME = 15;
+        const TIME_PER_QUESTION = 20; // seconds
+
+        const STORAGE_KEY = 'svenskHistoria1700';
+
+        function getGameData() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            return data ? JSON.parse(data) : {
+                totalPoints: 0,
+                level: 1,
+                xp: 0,
+                gamesPlayed: 0,
+                highscores: { quiz: 0, memory: 0, timeline: 0, truefalse: 0 },
+                medals: { bronze: false, silver: false, gold: false, crown: false, star: false },
+                achievements: [],
+                lastPlayed: null,
+                streak: 0
+            };
+        }
+
+        function saveGameData(data) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function startGame() {
+            shuffledQuestions = shuffleArray(questions).slice(0, QUESTIONS_PER_GAME);
+            // Shuffle answers for each question
+            shuffledQuestions = shuffledQuestions.map(q => {
+                const correctAnswer = q.answers[q.correct];
+                const shuffledAnswers = shuffleArray(q.answers);
+                return {
+                    ...q,
+                    answers: shuffledAnswers,
+                    correct: shuffledAnswers.indexOf(correctAnswer)
+                };
+            });
+            currentQuestion = 0;
+            score = 0;
+            combo = 0;
+            maxCombo = 0;
+            correctAnswers = 0;
+            updateDisplay();
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = shuffledQuestions[currentQuestion];
+            document.getElementById('questionCounter').textContent = `Fråga ${currentQuestion + 1} av ${QUESTIONS_PER_GAME}`;
+            document.getElementById('progressFill').style.width = `${(currentQuestion / QUESTIONS_PER_GAME) * 100}%`;
+            document.getElementById('questionText').textContent = q.question;
+
+            const grid = document.getElementById('answersGrid');
+            grid.innerHTML = '';
+
+            q.answers.forEach((answer, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.textContent = answer;
+                btn.onclick = () => selectAnswer(index);
+                grid.appendChild(btn);
+            });
+
+            document.getElementById('explanation').style.display = 'none';
+            document.getElementById('nextBtn').style.display = 'none';
+
+            // Start timer
+            timeLeft = 100;
+            document.getElementById('timerFill').style.width = '100%';
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft -= 100 / (TIME_PER_QUESTION * 10);
+                document.getElementById('timerFill').style.width = timeLeft + '%';
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timeOut();
+                }
+            }, 100);
+        }
+
+        function timeOut() {
+            const buttons = document.querySelectorAll('.answer-btn');
+            buttons.forEach((btn, index) => {
+                btn.classList.add('disabled');
+                if (index === shuffledQuestions[currentQuestion].correct) {
+                    btn.classList.add('correct');
+                }
+            });
+
+            combo = 0;
+            updateComboDisplay();
+            playSound('wrong');
+
+            document.getElementById('explanation').textContent = '⏰ Tiden tog slut! ' + shuffledQuestions[currentQuestion].explanation;
+            document.getElementById('explanation').style.display = 'block';
+            document.getElementById('nextBtn').style.display = 'inline-block';
+        }
+
+        function selectAnswer(index) {
+            clearInterval(timerInterval);
+            const q = shuffledQuestions[currentQuestion];
+            const buttons = document.querySelectorAll('.answer-btn');
+
+            buttons.forEach(btn => btn.classList.add('disabled'));
+
+            if (index === q.correct) {
+                buttons[index].classList.add('correct');
+
+                // Calculate points with time bonus and combo
+                const timeBonus = Math.floor(timeLeft / 10);
+                const comboMultiplier = 1 + (combo * 0.2);
+                const basePoints = 100;
+                const points = Math.floor((basePoints + timeBonus) * comboMultiplier);
+
+                score += points;
+                combo++;
+                correctAnswers++;
+
+                if (combo > maxCombo) maxCombo = combo;
+
+                showPointsPopup(points);
+                playSound('correct');
+
+                if (combo >= 3) {
+                    showStreakBonus(combo);
+                }
+            } else {
+                buttons[index].classList.add('wrong');
+                buttons[q.correct].classList.add('correct');
+                combo = 0;
+                playSound('wrong');
+            }
+
+            updateDisplay();
+            updateComboDisplay();
+
+            document.getElementById('explanation').textContent = q.explanation;
+            document.getElementById('explanation').style.display = 'block';
+            document.getElementById('nextBtn').style.display = 'inline-block';
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion >= QUESTIONS_PER_GAME) {
+                endGame();
+            } else {
+                showQuestion();
+            }
+        }
+
+        function updateDisplay() {
+            document.getElementById('currentScore').textContent = score;
+            document.getElementById('comboMultiplier').textContent = `x${(1 + combo * 0.2).toFixed(1)}`;
+        }
+
+        function updateComboDisplay() {
+            const display = document.getElementById('comboDisplay');
+            if (combo >= 2) {
+                display.classList.remove('hidden');
+                document.getElementById('comboCount').textContent = combo;
+            } else {
+                display.classList.add('hidden');
+            }
+        }
+
+        function showPointsPopup(points) {
+            const popup = document.createElement('div');
+            popup.className = 'points-popup';
+            popup.textContent = `+${points}`;
+            popup.style.left = Math.random() * 50 + 25 + '%';
+            popup.style.top = '50%';
+            document.body.appendChild(popup);
+            setTimeout(() => popup.remove(), 1000);
+        }
+
+        function showStreakBonus(streak) {
+            const bonus = document.createElement('div');
+            bonus.className = 'streak-bonus';
+            bonus.textContent = `🔥 ${streak} i rad!`;
+            document.body.appendChild(bonus);
+            setTimeout(() => bonus.remove(), 1000);
+        }
+
+        function playSound(type) {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            if (type === 'correct') {
+                oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime);
+                oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1);
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.2);
+            } else if (type === 'wrong') {
+                oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+                oscillator.frequency.setValueAtTime(150, audioContext.currentTime + 0.1);
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.2);
+            }
+        }
+
+        function endGame() {
+            document.getElementById('gameArea').style.display = 'none';
+            document.getElementById('resultScreen').style.display = 'block';
+            document.getElementById('comboDisplay').classList.add('hidden');
+
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('correctCount').textContent = correctAnswers;
+            document.getElementById('maxCombo').textContent = maxCombo;
+            document.getElementById('accuracy').textContent = Math.round((correctAnswers / QUESTIONS_PER_GAME) * 100) + '%';
+
+            // Save progress
+            const data = getGameData();
+            const isHighscore = score > data.highscores.quiz;
+
+            if (isHighscore) {
+                data.highscores.quiz = score;
+                document.getElementById('highscoreNotice').innerHTML = '<div class="new-highscore">🏆 NYTT HIGHSCORE!</div>';
+            } else {
+                document.getElementById('highscoreNotice').textContent = `Tidigare bästa: ${data.highscores.quiz}`;
+            }
+
+            data.totalPoints += score;
+            data.xp += score;
+            data.gamesPlayed++;
+
+            // Check for level up
+            const xpForNextLevel = data.level * 500;
+            while (data.xp >= xpForNextLevel) {
+                data.xp -= xpForNextLevel;
+                data.level++;
+            }
+
+            // Update streak
+            const today = new Date().toDateString();
+            const lastPlayed = data.lastPlayed ? new Date(data.lastPlayed).toDateString() : null;
+            const yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+
+            if (!lastPlayed || lastPlayed !== today) {
+                if (lastPlayed === yesterday.toDateString()) {
+                    data.streak++;
+                } else if (lastPlayed !== today) {
+                    data.streak = 1;
+                }
+            }
+            data.lastPlayed = new Date().toISOString();
+
+            saveGameData(data);
+        }
+
+        function restartGame() {
+            document.getElementById('gameArea').style.display = 'block';
+            document.getElementById('resultScreen').style.display = 'none';
+            startGame();
+        }
+
+        // Start game on load
+        document.addEventListener('DOMContentLoaded', startGame);
+    </script>
+</body>
+</html>

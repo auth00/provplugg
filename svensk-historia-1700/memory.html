@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🃏 Memory - Svensk Historia 1700-talet</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: white;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .stats-display {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .stat-label {
+            font-size: 0.8em;
+            color: #aaa;
+        }
+
+        h1 {
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.8em;
+        }
+
+        .instructions {
+            text-align: center;
+            color: #aaa;
+            margin-bottom: 20px;
+        }
+
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 600px) {
+            .memory-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .card {
+            aspect-ratio: 1;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .card-inner {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.5s;
+        }
+
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            text-align: center;
+            font-size: 0.9em;
+        }
+
+        .card-front {
+            background: linear-gradient(145deg, #3a3a6a, #2a2a4a);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .card-front::after {
+            content: '❓';
+            font-size: 2em;
+        }
+
+        .card-back {
+            background: linear-gradient(145deg, #4a4a8a, #3a3a6a);
+            border: 2px solid rgba(255, 200, 100, 0.5);
+            transform: rotateY(180deg);
+            line-height: 1.3;
+        }
+
+        .card.term .card-back {
+            background: linear-gradient(145deg, #2e7d32, #1b5e20);
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .card.definition .card-back {
+            background: linear-gradient(145deg, #1565c0, #0d47a1);
+            font-size: 0.85em;
+        }
+
+        .card.matched {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .card.matched .card-inner {
+            transform: rotateY(180deg) scale(0.95);
+        }
+
+        .card:hover:not(.flipped):not(.matched) .card-inner {
+            transform: scale(1.05);
+        }
+
+        .timer {
+            font-size: 2em;
+            text-align: center;
+            margin: 20px 0;
+            color: #ffd700;
+        }
+
+        .result-screen {
+            text-align: center;
+            display: none;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 40px;
+            margin-top: 20px;
+        }
+
+        .result-screen h2 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        .result-score {
+            font-size: 4em;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ffd700, #ff8c00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 20px 0;
+        }
+
+        .result-stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .result-stat {
+            text-align: center;
+        }
+
+        .result-stat-value {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .result-stat-label {
+            color: #aaa;
+        }
+
+        .stars {
+            font-size: 3em;
+            margin: 20px 0;
+        }
+
+        .star {
+            opacity: 0.3;
+            transition: all 0.3s;
+        }
+
+        .star.earned {
+            opacity: 1;
+            animation: starPop 0.5s ease;
+        }
+
+        @keyframes starPop {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+        }
+
+        .new-highscore {
+            background: linear-gradient(45deg, #ffd700, #ff8c00);
+            padding: 10px 30px;
+            border-radius: 20px;
+            display: inline-block;
+            margin: 20px 0;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .play-again-btn {
+            background: linear-gradient(45deg, #4CAF50, #8BC34A);
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            color: white;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s;
+        }
+
+        .play-again-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 20px rgba(76, 175, 80, 0.5);
+        }
+
+        .home-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 15px 40px;
+            border-radius: 25px;
+            color: white;
+            font-size: 1.2em;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .home-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .match-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            font-size: 3em;
+            font-weight: bold;
+            color: #4CAF50;
+            text-shadow: 0 0 20px rgba(76, 175, 80, 0.8);
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .match-popup.show {
+            animation: matchPop 0.8s ease forwards;
+        }
+
+        @keyframes matchPop {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1) translateY(-30px); opacity: 0; }
+        }
+
+        .combo-display {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: linear-gradient(45deg, #ff9800, #ff5722);
+            padding: 15px 25px;
+            border-radius: 15px;
+            font-weight: bold;
+            box-shadow: 0 5px 20px rgba(255, 87, 34, 0.4);
+            transition: all 0.3s;
+            z-index: 50;
+        }
+
+        .combo-display.hidden {
+            opacity: 0;
+            transform: translateX(100px);
+        }
+
+        .level-select {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .level-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            padding: 10px 25px;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .level-btn:hover, .level-btn.active {
+            background: rgba(255, 200, 100, 0.2);
+            border-color: rgba(255, 200, 100, 0.5);
+        }
+
+        .game-area {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="index.html" class="back-btn">← Tillbaka</a>
+            <div class="stats-display">
+                <div class="stat">
+                    <div class="stat-value" id="currentScore">0</div>
+                    <div class="stat-label">Poäng</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="movesCount">0</div>
+                    <div class="stat-label">Drag</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="pairsLeft">8</div>
+                    <div class="stat-label">Par kvar</div>
+                </div>
+            </div>
+        </header>
+
+        <h1>🃏 Memory - Matcha begrepp med definitioner!</h1>
+        <p class="instructions">Vänd två kort åt gången. Matcha begreppen (gröna) med rätt definition (blå)!</p>
+
+        <div class="level-select">
+            <button class="level-btn active" onclick="setLevel(6)">Lätt (6 par)</button>
+            <button class="level-btn" onclick="setLevel(8)">Mellan (8 par)</button>
+            <button class="level-btn" onclick="setLevel(10)">Svår (10 par)</button>
+        </div>
+
+        <div class="timer" id="timer">00:00</div>
+
+        <div class="game-area" id="gameArea">
+            <div class="memory-grid" id="memoryGrid"></div>
+        </div>
+
+        <div class="result-screen" id="resultScreen">
+            <h2>🎉 Alla par hittade!</h2>
+            <div class="stars" id="stars">
+                <span class="star">⭐</span>
+                <span class="star">⭐</span>
+                <span class="star">⭐</span>
+            </div>
+            <div class="result-score" id="finalScore">0</div>
+            <div id="highscoreNotice"></div>
+            <div class="result-stats">
+                <div class="result-stat">
+                    <div class="result-stat-value" id="totalMoves">0</div>
+                    <div class="result-stat-label">Totala drag</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-stat-value" id="totalTime">0:00</div>
+                    <div class="result-stat-label">Tid</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-stat-value" id="finalCombo">0</div>
+                    <div class="result-stat-label">Bästa combo</div>
+                </div>
+            </div>
+            <button class="play-again-btn" onclick="restartGame()">🔄 Spela igen</button>
+            <a href="index.html" class="home-btn">🏠 Hem</a>
+        </div>
+    </div>
+
+    <div class="match-popup" id="matchPopup">MATCH!</div>
+    <div class="combo-display hidden" id="comboDisplay">
+        🔥 <span id="comboCount">0</span> i rad!
+    </div>
+
+    <script>
+        const pairs = [
+            { term: "Envälde", definition: "När en person, t.ex. kungen, har all makt" },
+            { term: "Privilegium", definition: "En särskild fördel som bara vissa har" },
+            { term: "Reform", definition: "En förändring i samhället till det bättre" },
+            { term: "Skrå", definition: "En förening för hantverkare i städerna" },
+            { term: "Bergsman", definition: "Bonde som arbetade med gruvbrytning" },
+            { term: "Arrende", definition: "Hyra för att använda någon annans mark" },
+            { term: "Socken", definition: "Äldre indelning runt en kyrka" },
+            { term: "Nybyggare", definition: "Person som bosätter sig på obebodd plats" },
+            { term: "Frihetstiden", definition: "1719-1772, riksdagen hade mest makt" },
+            { term: "Gustavianska tiden", definition: "1772-1809, Gustav III tog tillbaka makten" },
+            { term: "Hattarna", definition: "Politisk grupp som ville ha krig mot Ryssland" },
+            { term: "Mössorna", definition: "Politisk grupp, motståndare till hattarna" },
+            { term: "Stora daldansen", definition: "Uppror där tusentals tågade till Stockholm" },
+            { term: "Importvaror", definition: "Varor som Sverige köpte från andra länder" },
+            { term: "Exportvaror", definition: "Varor som Sverige sålde till andra länder" },
+            { term: "Självhushållning", definition: "Att själv tillverka det man behöver" },
+            { term: "Fattigstuga", definition: "Plats där fattiga och sjuka kunde bo" },
+            { term: "Svenska Akademien", definition: "Grundad av Gustav III, delar ut Nobelpris" },
+            { term: "Upplysningstiden", definition: "1700-talet, vetenskap viktigare än tradition" },
+            { term: "Statskupp", definition: "Ta makten med våld eller hot" }
+        ];
+
+        let currentPairs = 8;
+        let cards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let moves = 0;
+        let score = 0;
+        let combo = 0;
+        let maxCombo = 0;
+        let gameStarted = false;
+        let timerInterval;
+        let seconds = 0;
+        let canFlip = true;
+
+        const STORAGE_KEY = 'svenskHistoria1700';
+
+        function getGameData() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            return data ? JSON.parse(data) : {
+                totalPoints: 0,
+                level: 1,
+                xp: 0,
+                gamesPlayed: 0,
+                highscores: { quiz: 0, memory: 0, timeline: 0, truefalse: 0 },
+                medals: { bronze: false, silver: false, gold: false, crown: false, star: false },
+                achievements: [],
+                lastPlayed: null,
+                streak: 0
+            };
+        }
+
+        function saveGameData(data) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        function setLevel(numPairs) {
+            document.querySelectorAll('.level-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            currentPairs = numPairs;
+            restartGame();
+        }
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function startGame() {
+            // Reset state
+            cards = [];
+            flippedCards = [];
+            matchedPairs = 0;
+            moves = 0;
+            score = 0;
+            combo = 0;
+            maxCombo = 0;
+            gameStarted = false;
+            seconds = 0;
+            canFlip = true;
+
+            clearInterval(timerInterval);
+            document.getElementById('timer').textContent = '00:00';
+            document.getElementById('currentScore').textContent = '0';
+            document.getElementById('movesCount').textContent = '0';
+            document.getElementById('pairsLeft').textContent = currentPairs;
+
+            // Select random pairs
+            const selectedPairs = shuffleArray(pairs).slice(0, currentPairs);
+
+            // Create cards array
+            selectedPairs.forEach((pair, index) => {
+                cards.push({ id: index, type: 'term', content: pair.term, pairId: index });
+                cards.push({ id: index + currentPairs, type: 'definition', content: pair.definition, pairId: index });
+            });
+
+            // Shuffle cards
+            cards = shuffleArray(cards);
+
+            // Render grid
+            const grid = document.getElementById('memoryGrid');
+            grid.innerHTML = '';
+            grid.style.gridTemplateColumns = `repeat(${currentPairs <= 6 ? 3 : 4}, 1fr)`;
+
+            cards.forEach((card, index) => {
+                const cardEl = document.createElement('div');
+                cardEl.className = `card ${card.type}`;
+                cardEl.dataset.index = index;
+                cardEl.innerHTML = `
+                    <div class="card-inner">
+                        <div class="card-front"></div>
+                        <div class="card-back">${card.content}</div>
+                    </div>
+                `;
+                cardEl.onclick = () => flipCard(index);
+                grid.appendChild(cardEl);
+            });
+
+            document.getElementById('gameArea').style.display = 'block';
+            document.getElementById('resultScreen').style.display = 'none';
+            document.getElementById('comboDisplay').classList.add('hidden');
+        }
+
+        function flipCard(index) {
+            if (!canFlip) return;
+
+            const cardEl = document.querySelectorAll('.card')[index];
+            const card = cards[index];
+
+            // Can't flip if already flipped or matched
+            if (cardEl.classList.contains('flipped') || cardEl.classList.contains('matched')) return;
+
+            // Can't flip more than 2 cards
+            if (flippedCards.length >= 2) return;
+
+            // Start timer on first flip
+            if (!gameStarted) {
+                gameStarted = true;
+                timerInterval = setInterval(() => {
+                    seconds++;
+                    const mins = Math.floor(seconds / 60);
+                    const secs = seconds % 60;
+                    document.getElementById('timer').textContent =
+                        `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+                }, 1000);
+            }
+
+            // Flip the card
+            cardEl.classList.add('flipped');
+            flippedCards.push({ index, card, element: cardEl });
+            playSound('flip');
+
+            // Check for match when 2 cards are flipped
+            if (flippedCards.length === 2) {
+                moves++;
+                document.getElementById('movesCount').textContent = moves;
+                checkMatch();
+            }
+        }
+
+        function checkMatch() {
+            canFlip = false;
+            const [first, second] = flippedCards;
+
+            // Check if same pair and different types (term + definition)
+            if (first.card.pairId === second.card.pairId && first.card.type !== second.card.type) {
+                // Match!
+                setTimeout(() => {
+                    first.element.classList.add('matched');
+                    second.element.classList.add('matched');
+                    matchedPairs++;
+
+                    // Calculate score
+                    combo++;
+                    if (combo > maxCombo) maxCombo = combo;
+                    const comboBonus = combo * 20;
+                    const timeBonus = Math.max(0, 50 - Math.floor(seconds / 10));
+                    const points = 100 + comboBonus + timeBonus;
+                    score += points;
+
+                    document.getElementById('currentScore').textContent = score;
+                    document.getElementById('pairsLeft').textContent = currentPairs - matchedPairs;
+
+                    showMatchPopup();
+                    updateComboDisplay();
+                    playSound('match');
+
+                    flippedCards = [];
+                    canFlip = true;
+
+                    // Check win
+                    if (matchedPairs === currentPairs) {
+                        setTimeout(endGame, 500);
+                    }
+                }, 500);
+            } else {
+                // No match
+                combo = 0;
+                updateComboDisplay();
+                playSound('wrong');
+
+                setTimeout(() => {
+                    first.element.classList.remove('flipped');
+                    second.element.classList.remove('flipped');
+                    flippedCards = [];
+                    canFlip = true;
+                }, 1000);
+            }
+        }
+
+        function showMatchPopup() {
+            const popup = document.getElementById('matchPopup');
+            popup.classList.remove('show');
+            void popup.offsetWidth; // Trigger reflow
+            popup.classList.add('show');
+        }
+
+        function updateComboDisplay() {
+            const display = document.getElementById('comboDisplay');
+            if (combo >= 2) {
+                display.classList.remove('hidden');
+                document.getElementById('comboCount').textContent = combo;
+            } else {
+                display.classList.add('hidden');
+            }
+        }
+
+        function playSound(type) {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            if (type === 'flip') {
+                oscillator.frequency.setValueAtTime(400, audioContext.currentTime);
+                gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.05);
+            } else if (type === 'match') {
+                oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime);
+                oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1);
+                oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2);
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.3);
+            } else if (type === 'wrong') {
+                oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+                gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.1);
+            }
+        }
+
+        function endGame() {
+            clearInterval(timerInterval);
+            document.getElementById('gameArea').style.display = 'none';
+            document.getElementById('resultScreen').style.display = 'block';
+            document.getElementById('comboDisplay').classList.add('hidden');
+
+            // Time bonus
+            const timeBonus = Math.max(0, 500 - seconds * 2);
+            // Efficiency bonus
+            const perfectMoves = currentPairs;
+            const efficiencyBonus = Math.max(0, (perfectMoves * 2 - moves) * 50);
+
+            const finalScore = score + timeBonus + efficiencyBonus;
+
+            document.getElementById('finalScore').textContent = finalScore;
+            document.getElementById('totalMoves').textContent = moves;
+            document.getElementById('totalTime').textContent =
+                `${Math.floor(seconds / 60)}:${(seconds % 60).toString().padStart(2, '0')}`;
+            document.getElementById('finalCombo').textContent = maxCombo;
+
+            // Calculate stars
+            const stars = document.querySelectorAll('#stars .star');
+            const efficiency = perfectMoves / moves;
+            let starsEarned = 1;
+            if (efficiency >= 0.5) starsEarned = 2;
+            if (efficiency >= 0.8) starsEarned = 3;
+
+            stars.forEach((star, index) => {
+                setTimeout(() => {
+                    if (index < starsEarned) {
+                        star.classList.add('earned');
+                    } else {
+                        star.classList.remove('earned');
+                    }
+                }, index * 300);
+            });
+
+            // Save progress
+            const data = getGameData();
+            const isHighscore = finalScore > data.highscores.memory;
+
+            if (isHighscore) {
+                data.highscores.memory = finalScore;
+                document.getElementById('highscoreNotice').innerHTML = '<div class="new-highscore">🏆 NYTT HIGHSCORE!</div>';
+            } else {
+                document.getElementById('highscoreNotice').textContent = `Tidigare bästa: ${data.highscores.memory}`;
+            }
+
+            data.totalPoints += finalScore;
+            data.xp += finalScore;
+            data.gamesPlayed++;
+
+            // Check for level up
+            while (data.xp >= data.level * 500) {
+                data.xp -= data.level * 500;
+                data.level++;
+            }
+
+            // Update streak
+            const today = new Date().toDateString();
+            const lastPlayed = data.lastPlayed ? new Date(data.lastPlayed).toDateString() : null;
+            const yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+
+            if (!lastPlayed || lastPlayed !== today) {
+                if (lastPlayed === yesterday.toDateString()) {
+                    data.streak++;
+                } else if (lastPlayed !== today) {
+                    data.streak = 1;
+                }
+            }
+            data.lastPlayed = new Date().toISOString();
+
+            saveGameData(data);
+        }
+
+        function restartGame() {
+            startGame();
+        }
+
+        // Start game on load
+        document.addEventListener('DOMContentLoaded', startGame);
+    </script>
+</body>
+</html>
