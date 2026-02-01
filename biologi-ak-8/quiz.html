@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kunskapsquiz - Biologi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a3a2a 0%, #0d2818 50%, #0a1f14 100%);
+            min-height: 100vh;
+            color: white;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .back-btn {
+            background: rgba(74, 222, 128, 0.1);
+            border: 1px solid rgba(74, 222, 128, 0.3);
+            padding: 10px 20px;
+            border-radius: 10px;
+            color: #4ade80;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(74, 222, 128, 0.2);
+        }
+
+        .stats-display {
+            display: flex;
+            gap: 20px;
+        }
+
+        .stat {
+            background: rgba(74, 222, 128, 0.1);
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #ffffff;
+        }
+
+        .stat-label {
+            font-size: 0.8em;
+            color: #a7f3d0;
+        }
+
+        .game-area {
+            background: rgba(74, 222, 128, 0.05);
+            border-radius: 25px;
+            padding: 40px;
+            margin-top: 20px;
+            border: 1px solid rgba(74, 222, 128, 0.1);
+        }
+
+        .question-counter {
+            text-align: center;
+            color: #d1fae5;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            height: 8px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #4ade80, #22d3ee);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .question {
+            font-size: 1.4em;
+            text-align: center;
+            margin-bottom: 35px;
+            line-height: 1.5;
+            color: #f0fdf4;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            background: rgba(74, 222, 128, 0.1);
+            border: 2px solid rgba(74, 222, 128, 0.2);
+            padding: 20px 25px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.1em;
+            text-align: left;
+            color: #ffffff;
+        }
+
+        .option:hover:not(.disabled) {
+            background: rgba(74, 222, 128, 0.2);
+            border-color: rgba(74, 222, 128, 0.5);
+            transform: translateX(10px);
+        }
+
+        .option.correct {
+            background: rgba(74, 222, 128, 0.3);
+            border-color: #4ade80;
+        }
+
+        .option.wrong {
+            background: rgba(239, 68, 68, 0.3);
+            border-color: #ef4444;
+        }
+
+        .option.disabled {
+            cursor: default;
+        }
+
+        .feedback {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 1.2em;
+            min-height: 30px;
+        }
+
+        .feedback.correct {
+            color: #4ade80;
+        }
+
+        .feedback.wrong {
+            color: #fca5a5;
+        }
+
+        .next-btn {
+            display: none;
+            background: linear-gradient(45deg, #4ade80, #22d3ee);
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            color: #0a1f14;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 25px auto 0;
+            transition: all 0.3s;
+        }
+
+        .next-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 25px rgba(74, 222, 128, 0.4);
+        }
+
+        .result-screen {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .result-icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+        }
+
+        .result-title {
+            font-size: 2em;
+            margin-bottom: 15px;
+            color: #ffffff;
+        }
+
+        .result-stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .result-stat {
+            text-align: center;
+        }
+
+        .result-stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #ffffff;
+        }
+
+        .result-stat-label {
+            color: #a7f3d0;
+        }
+
+        .result-message {
+            color: #d1fae5;
+            font-size: 1.1em;
+            margin-bottom: 25px;
+        }
+
+        .combo-display {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3em;
+            font-weight: bold;
+            color: #4ade80;
+            text-shadow: 0 0 20px rgba(74, 222, 128, 0.8);
+            pointer-events: none;
+            opacity: 0;
+            z-index: 100;
+        }
+
+        .combo-display.show {
+            animation: comboPopup 0.8s ease forwards;
+        }
+
+        @keyframes comboPopup {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            20% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1) translateY(-50px); }
+        }
+
+        .streak-bonus {
+            color: #fbbf24;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="index.html" class="back-btn">← Tillbaka</a>
+            <div class="stats-display">
+                <div class="stat">
+                    <div class="stat-value" id="score">0</div>
+                    <div class="stat-label">Poäng</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="combo">0x</div>
+                    <div class="stat-label">Combo</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="game-area" id="gameArea">
+            <div class="question-counter">
+                Fråga <span id="currentQuestion">1</span> av <span id="totalQuestions">10</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+
+            <div class="question" id="question"></div>
+            <div class="options" id="options"></div>
+            <div class="feedback" id="feedback"></div>
+            <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Nästa fråga →</button>
+        </div>
+
+        <div class="result-screen" id="resultScreen">
+            <div class="result-icon" id="resultIcon">🧬</div>
+            <h2 class="result-title" id="resultTitle">Quiz klart!</h2>
+            <div class="result-stats">
+                <div class="result-stat">
+                    <div class="result-stat-value" id="finalScore">0</div>
+                    <div class="result-stat-label">Poäng</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-stat-value" id="correctAnswers">0</div>
+                    <div class="result-stat-label">Rätt svar</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-stat-value" id="maxCombo">0x</div>
+                    <div class="result-stat-label">Bästa combo</div>
+                </div>
+            </div>
+            <p class="result-message" id="resultMessage"></p>
+            <button class="next-btn" style="display: inline-block;" onclick="restartQuiz()">Spela igen</button>
+            <button class="back-btn" style="margin-left: 15px;" onclick="location.href='index.html'">Till menyn</button>
+        </div>
+    </div>
+
+    <div class="combo-display" id="comboDisplay"></div>
+
+    <script>
+        const STORAGE_KEY = 'biologiAk8';
+
+        const allQuestions = [
+            // Cellen
+            {
+                question: "Vad kallas den del av cellen som styr det mesta som händer i cellen?",
+                correct: "Cellkärnan",
+                wrong: ["Cellplasman", "Cellmembranet"]
+            },
+            {
+                question: "Var i cellen sker cellandningen?",
+                correct: "Mitokondrierna",
+                wrong: ["Ribosomerna", "Lysosomerna"]
+            },
+            {
+                question: "Vad kallas de små 'fabriker' i cellen som tillverkar proteiner?",
+                correct: "Ribosomer",
+                wrong: ["Lysosomer", "Mitokondrier"]
+            },
+            {
+                question: "Vad har cellmembranet för uppgift?",
+                correct: "Skydda cellen och släppa in/ut ämnen",
+                wrong: ["Ge cellen energi", "Tillverka proteiner"]
+            },
+            {
+                question: "Vad kallas den trögflytande vätskan som fyller cellen?",
+                correct: "Cellplasma",
+                wrong: ["Cellvätska", "Cellsaft"]
+            },
+            {
+                question: "Vilken celldel bryter ner avfall i cellen?",
+                correct: "Lysosomer",
+                wrong: ["Ribosomer", "Mitokondrier"]
+            },
+            {
+                question: "Vad bildas när celler av samma sort slår sig samman?",
+                correct: "Vävnad",
+                wrong: ["Organ", "Organsystem"]
+            },
+            {
+                question: "Vad kallas omogna celler som kan utvecklas till olika celltyper?",
+                correct: "Stamceller",
+                wrong: ["Könsceller", "Blodceller"]
+            },
+            {
+                question: "Vad kallas processen när en cell delar sig?",
+                correct: "Celldelning",
+                wrong: ["Cellandning", "Cellförnyelse"]
+            },
+            {
+                question: "Vilka två ämnen behöver cellen för cellandningen?",
+                correct: "Glukos och syre",
+                wrong: ["Protein och fett", "Vatten och salt"]
+            },
+            // Matspjälkning
+            {
+                question: "Hur lång är matspjälkningskanalen ungefär?",
+                correct: "7 meter",
+                wrong: ["3 meter", "12 meter"]
+            },
+            {
+                question: "Vad kallas enzymet i magsaften som bryter ner proteiner?",
+                correct: "Pepsin",
+                wrong: ["Amylas", "Lipas"]
+            },
+            {
+                question: "Var i kroppen tas det mesta av näringen upp?",
+                correct: "Tunntarmen",
+                wrong: ["Tjocktarmen", "Magsäcken"]
+            },
+            {
+                question: "Vad kallas de små utskotten på tunntarmens vägg som tar upp näring?",
+                correct: "Tarmludd",
+                wrong: ["Tarmvilli", "Tarmhår"]
+            },
+            {
+                question: "Vilken körtel producerar galla?",
+                correct: "Levern",
+                wrong: ["Bukspottkörteln", "Magsäcken"]
+            },
+            {
+                question: "Var lagras gallan innan den används?",
+                correct: "Gallblåsan",
+                wrong: ["Levern", "Bukspottkörteln"]
+            },
+            {
+                question: "Vad är gallans viktigaste uppgift?",
+                correct: "Finfördelning av fett",
+                wrong: ["Bryta ner proteiner", "Döda bakterier"]
+            },
+            {
+                question: "Till vad bryts kolhydrater ner i matspjälkningen?",
+                correct: "Glukos",
+                wrong: ["Aminosyror", "Fettsyror"]
+            },
+            {
+                question: "Till vad bryts proteiner ner?",
+                correct: "Aminosyror",
+                wrong: ["Glukos", "Glycerol"]
+            },
+            {
+                question: "Vad finns i tjocktarmen som hjälper till med avföringen?",
+                correct: "Bakterier",
+                wrong: ["Enzymer", "Tarmludd"]
+            },
+            {
+                question: "Var börjar den kemiska nedbrytningen av kolhydrater?",
+                correct: "Munnen",
+                wrong: ["Magsäcken", "Tunntarmen"]
+            },
+            {
+                question: "Vad skyddar magsäckens väggar mot den frätande saltsyran?",
+                correct: "Slemhinna",
+                wrong: ["Cellmembran", "Bukspott"]
+            },
+            // Andning
+            {
+                question: "Vad kallas de små blåsorna i lungorna där gasutbyte sker?",
+                correct: "Lungblåsor (alveoler)",
+                wrong: ["Luftblåsor", "Syreblåsor"]
+            },
+            {
+                question: "Vilken muskel är viktigast för andningen?",
+                correct: "Diafragman",
+                wrong: ["Magmusklerna", "Bröstmuskeln"]
+            },
+            {
+                question: "Ungefär hur många lungblåsor finns i dina lungor?",
+                correct: "700 miljoner",
+                wrong: ["70 miljoner", "7 miljoner"]
+            },
+            {
+                question: "Var i hjärnan finns andningscentrum?",
+                correct: "Hjärnstammen",
+                wrong: ["Storhjärnan", "Lillhjärnan"]
+            },
+            {
+                question: "Vilken gas tar blodet upp i lungblåsorna?",
+                correct: "Syre",
+                wrong: ["Koldioxid", "Kväve"]
+            },
+            {
+                question: "Vilken gas lämnar blodet i lungblåsorna?",
+                correct: "Koldioxid",
+                wrong: ["Syre", "Kväve"]
+            },
+            {
+                question: "Hur ofta andas du normalt per minut?",
+                correct: "Cirka 12 gånger",
+                wrong: ["Cirka 5 gånger", "Cirka 30 gånger"]
+            },
+            {
+                question: "Vad kallas röret som leder luft från struphuvudet till lungorna?",
+                correct: "Luftstrupen",
+                wrong: ["Matstrupen", "Svalget"]
+            },
+            {
+                question: "Vad finns i struphuvudet som gör att vi kan prata?",
+                correct: "Stämband",
+                wrong: ["Tungband", "Röstband"]
+            },
+            {
+                question: "Ungefär hur mycket luft andas du in per dygn?",
+                correct: "Över 10 000 liter",
+                wrong: ["Cirka 1 000 liter", "Cirka 100 liter"]
+            },
+            // Organsystem
+            {
+                question: "Vilket organsystem pumpar runt blodet i kroppen?",
+                correct: "Cirkulationsorgan",
+                wrong: ["Andningsorgan", "Rörelseorgan"]
+            },
+            {
+                question: "Vilket organsystem renar blodet från avfall?",
+                correct: "Utsöndringsorgan",
+                wrong: ["Cirkulationsorgan", "Matspjälkningsorgan"]
+            },
+            {
+                question: "Vilket organ tillhör INTE matspjälkningsorganen?",
+                correct: "Lungorna",
+                wrong: ["Magsäcken", "Levern"]
+            },
+            {
+                question: "Vad kallas ämnen som transporteras i blodet och skickar meddelanden mellan celler?",
+                correct: "Hormoner",
+                wrong: ["Enzymer", "Vitaminer"]
+            },
+            {
+                question: "Var finns receptorer som tar emot signaler från hormoner?",
+                correct: "På cellernas yta",
+                wrong: ["I cellkärnan", "I blodet"]
+            }
+        ];
+
+        let questions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let combo = 0;
+        let maxCombo = 0;
+        let correctCount = 0;
+        const QUESTIONS_PER_GAME = 10;
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function startQuiz() {
+            questions = shuffleArray(allQuestions).slice(0, QUESTIONS_PER_GAME);
+            currentQuestionIndex = 0;
+            score = 0;
+            combo = 0;
+            maxCombo = 0;
+            correctCount = 0;
+
+            document.getElementById('totalQuestions').textContent = QUESTIONS_PER_GAME;
+            document.getElementById('gameArea').style.display = 'block';
+            document.getElementById('resultScreen').style.display = 'none';
+
+            updateStats();
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = questions[currentQuestionIndex];
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            document.getElementById('progressFill').style.width = ((currentQuestionIndex) / QUESTIONS_PER_GAME * 100) + '%';
+            document.getElementById('question').textContent = q.question;
+            document.getElementById('feedback').textContent = '';
+            document.getElementById('feedback').className = 'feedback';
+            document.getElementById('nextBtn').style.display = 'none';
+
+            // Create shuffled options
+            const options = shuffleArray([q.correct, ...q.wrong]);
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+
+            options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option';
+                btn.textContent = option;
+                btn.onclick = () => selectAnswer(option, q.correct, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(selected, correct, btn) {
+            const options = document.querySelectorAll('.option');
+            options.forEach(opt => {
+                opt.classList.add('disabled');
+                opt.onclick = null;
+                if (opt.textContent === correct) {
+                    opt.classList.add('correct');
+                }
+            });
+
+            if (selected === correct) {
+                combo++;
+                if (combo > maxCombo) maxCombo = combo;
+                correctCount++;
+
+                const basePoints = 100;
+                const comboBonus = Math.min(combo - 1, 5) * 20;
+                const points = basePoints + comboBonus;
+                score += points;
+
+                document.getElementById('feedback').textContent = `Rätt! +${points} poäng`;
+                document.getElementById('feedback').className = 'feedback correct';
+
+                if (combo >= 3) {
+                    showComboPopup(combo);
+                }
+            } else {
+                btn.classList.add('wrong');
+                combo = 0;
+                document.getElementById('feedback').innerHTML = `Fel! Rätt svar: <strong>${correct}</strong>`;
+                document.getElementById('feedback').className = 'feedback wrong';
+            }
+
+            updateStats();
+            document.getElementById('nextBtn').style.display = 'block';
+        }
+
+        function showComboPopup(combo) {
+            const popup = document.getElementById('comboDisplay');
+            popup.textContent = `${combo}x COMBO!`;
+            popup.classList.remove('show');
+            void popup.offsetWidth; // Trigger reflow
+            popup.classList.add('show');
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex >= QUESTIONS_PER_GAME) {
+                showResults();
+            } else {
+                showQuestion();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('gameArea').style.display = 'none';
+            document.getElementById('resultScreen').style.display = 'block';
+
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('correctAnswers').textContent = `${correctCount}/${QUESTIONS_PER_GAME}`;
+            document.getElementById('maxCombo').textContent = `${maxCombo}x`;
+
+            const percentage = (correctCount / QUESTIONS_PER_GAME) * 100;
+            let icon, title, message;
+
+            if (percentage === 100) {
+                icon = '🏆';
+                title = 'PERFEKT!';
+                message = 'Fantastiskt! Du är en riktig biologiexpert!';
+            } else if (percentage >= 80) {
+                icon = '🧬';
+                title = 'Utmärkt!';
+                message = 'Imponerande kunskaper om kroppen!';
+            } else if (percentage >= 60) {
+                icon = '🔬';
+                title = 'Bra jobbat!';
+                message = 'Du är på rätt väg, fortsätt öva!';
+            } else if (percentage >= 40) {
+                icon = '📚';
+                title = 'Fortsätt träna!';
+                message = 'Läs igenom materialet och försök igen!';
+            } else {
+                icon = '💪';
+                title = 'Ge inte upp!';
+                message = 'Övning ger färdighet - försök igen!';
+            }
+
+            document.getElementById('resultIcon').textContent = icon;
+            document.getElementById('resultTitle').textContent = title;
+            document.getElementById('resultMessage').textContent = message;
+
+            // Save to localStorage
+            saveProgress();
+        }
+
+        function saveProgress() {
+            const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+
+            if (!data.totalPoints) {
+                data.totalPoints = 0;
+                data.level = 1;
+                data.xp = 0;
+                data.gamesPlayed = 0;
+                data.highscores = { quiz: 0, write: 0, cards: 0 };
+                data.badges = {};
+                data.streak = 0;
+            }
+
+            data.totalPoints += score;
+            data.xp += score;
+            data.gamesPlayed++;
+
+            // Level up check
+            const xpForNextLevel = data.level * 300;
+            while (data.xp >= xpForNextLevel) {
+                data.xp -= xpForNextLevel;
+                data.level++;
+            }
+
+            if (score > data.highscores.quiz) {
+                data.highscores.quiz = score;
+            }
+
+            // Update streak
+            const today = new Date().toDateString();
+            if (data.lastPlayed) {
+                const lastDate = new Date(data.lastPlayed).toDateString();
+                const yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+
+                if (lastDate === yesterday.toDateString()) {
+                    data.streak++;
+                } else if (lastDate !== today) {
+                    data.streak = 1;
+                }
+            } else {
+                data.streak = 1;
+            }
+            data.lastPlayed = new Date().toISOString();
+
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        function restartQuiz() {
+            startQuiz();
+        }
+
+        function updateStats() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('combo').textContent = combo + 'x';
+        }
+
+        // Start the quiz when page loads
+        document.addEventListener('DOMContentLoaded', startQuiz);
+    </script>
+</body>
+</html>

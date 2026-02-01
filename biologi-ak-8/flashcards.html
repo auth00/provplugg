@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashcards - Biologi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a3a2a 0%, #0d2818 50%, #0a1f14 100%);
+            min-height: 100vh;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .back-btn {
+            background: rgba(74, 222, 128, 0.1);
+            border: 1px solid rgba(74, 222, 128, 0.3);
+            padding: 10px 20px;
+            border-radius: 10px;
+            color: #4ade80;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(74, 222, 128, 0.2);
+        }
+
+        .progress-info {
+            text-align: center;
+            color: #d1fae5;
+            font-size: 0.95em;
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            height: 8px;
+            margin: 15px 0 25px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #4ade80, #22d3ee);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .card-container {
+            perspective: 1000px;
+            margin: 20px 0;
+        }
+
+        .card {
+            position: relative;
+            width: 100%;
+            height: 320px;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .card-front {
+            background: linear-gradient(145deg, rgba(74, 222, 128, 0.2), rgba(34, 211, 238, 0.1));
+            border: 2px solid rgba(74, 222, 128, 0.3);
+        }
+
+        .card-back {
+            background: linear-gradient(145deg, rgba(34, 211, 238, 0.2), rgba(74, 222, 128, 0.1));
+            border: 2px solid rgba(34, 211, 238, 0.3);
+            transform: rotateY(180deg);
+        }
+
+        .card-label {
+            font-size: 0.85em;
+            color: #a7f3d0;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .card-term {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #ffffff;
+            line-height: 1.3;
+        }
+
+        .card-definition {
+            font-size: 1.2em;
+            color: #ffffff;
+            line-height: 1.6;
+        }
+
+        .tap-hint {
+            position: absolute;
+            bottom: 20px;
+            color: #a7f3d0;
+            font-size: 0.85em;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .action-btn {
+            padding: 18px 35px;
+            border-radius: 20px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px);
+        }
+
+        .btn-wrong {
+            background: rgba(239, 68, 68, 0.2);
+            border: 2px solid rgba(239, 68, 68, 0.5);
+            color: #fca5a5;
+        }
+
+        .btn-wrong:hover {
+            background: rgba(239, 68, 68, 0.3);
+            box-shadow: 0 5px 20px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-correct {
+            background: rgba(74, 222, 128, 0.2);
+            border: 2px solid rgba(74, 222, 128, 0.5);
+            color: #d1fae5;
+        }
+
+        .btn-correct:hover {
+            background: rgba(74, 222, 128, 0.3);
+            box-shadow: 0 5px 20px rgba(74, 222, 128, 0.3);
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin: 20px 0;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .stat-value.correct {
+            color: #ffffff;
+        }
+
+        .stat-value.wrong {
+            color: #fecaca;
+        }
+
+        .stat-label {
+            color: #a7f3d0;
+            font-size: 0.85em;
+        }
+
+        .result-screen {
+            display: none;
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        .result-icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+        }
+
+        .result-title {
+            font-size: 2em;
+            margin-bottom: 15px;
+            color: #ffffff;
+        }
+
+        .result-stats {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            margin: 30px 0;
+        }
+
+        .result-stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #ffffff;
+        }
+
+        .result-stat-label {
+            color: #a7f3d0;
+        }
+
+        .result-message {
+            color: #d1fae5;
+            font-size: 1.1em;
+            margin-bottom: 25px;
+        }
+
+        .result-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .play-btn {
+            background: linear-gradient(45deg, #4ade80, #22d3ee);
+            border: none;
+            padding: 15px 35px;
+            border-radius: 25px;
+            color: #0a1f14;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .play-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 25px rgba(74, 222, 128, 0.4);
+        }
+
+        .retry-missed-btn {
+            background: rgba(251, 191, 36, 0.2);
+            border: 2px solid rgba(251, 191, 36, 0.5);
+            padding: 15px 35px;
+            border-radius: 25px;
+            color: #fbbf24;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .retry-missed-btn:hover {
+            background: rgba(251, 191, 36, 0.3);
+        }
+
+        .card-swipe {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            font-weight: bold;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .card-swipe.left {
+            color: #ef4444;
+        }
+
+        .card-swipe.right {
+            color: #4ade80;
+        }
+
+        .category-selector {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .category-btn {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(74, 222, 128, 0.1);
+            border: 1px solid rgba(74, 222, 128, 0.3);
+            color: #d1fae5;
+        }
+
+        .category-btn.active {
+            background: rgba(74, 222, 128, 0.3);
+            border-color: #4ade80;
+            color: #ffffff;
+        }
+
+        .category-btn:hover {
+            background: rgba(74, 222, 128, 0.2);
+        }
+
+        .keyboard-hint {
+            text-align: center;
+            color: #a7f3d0;
+            font-size: 0.8em;
+            margin-top: 15px;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="index.html" class="back-btn">← Tillbaka</a>
+        </header>
+
+        <div id="gameArea">
+            <div class="category-selector" id="categorySelector">
+                <button class="category-btn active" data-category="all">Alla</button>
+                <button class="category-btn" data-category="cell">Cellen</button>
+                <button class="category-btn" data-category="digestion">Matspjälkning</button>
+                <button class="category-btn" data-category="breathing">Andning</button>
+            </div>
+
+            <div class="progress-info">
+                Kort <span id="currentCard">1</span> av <span id="totalCards">20</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+
+            <div class="stats-row">
+                <div class="stat-item">
+                    <div class="stat-value correct" id="knewCount">0</div>
+                    <div class="stat-label">Kunde</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value wrong" id="didntKnowCount">0</div>
+                    <div class="stat-label">Kunde inte</div>
+                </div>
+            </div>
+
+            <div class="card-container">
+                <div class="card" id="card" onclick="flipCard()">
+                    <div class="card-face card-front">
+                        <div class="card-label">Begrepp</div>
+                        <div class="card-term" id="cardTerm"></div>
+                        <div class="tap-hint">Tryck för att vända</div>
+                    </div>
+                    <div class="card-face card-back">
+                        <div class="card-label">Förklaring</div>
+                        <div class="card-definition" id="cardDefinition"></div>
+                        <div class="tap-hint">Kunde du det?</div>
+                    </div>
+                    <div class="card-swipe left" id="swipeLeft">✗</div>
+                    <div class="card-swipe right" id="swipeRight">✓</div>
+                </div>
+            </div>
+
+            <div class="action-buttons" id="actionButtons">
+                <button class="action-btn btn-wrong" onclick="markCard(false)">
+                    <span>✗</span> Kunde inte
+                </button>
+                <button class="action-btn btn-correct" onclick="markCard(true)">
+                    <span>✓</span> Kunde!
+                </button>
+            </div>
+
+            <div class="keyboard-hint">
+                Tips: Använd tangentbord - Mellanslag för att vända, ← för kunde inte, → för kunde
+            </div>
+        </div>
+
+        <div class="result-screen" id="resultScreen">
+            <div class="result-icon" id="resultIcon">🃏</div>
+            <h2 class="result-title" id="resultTitle">Alla kort klara!</h2>
+
+            <div class="result-stats">
+                <div>
+                    <div class="result-stat-value" id="finalKnew">0</div>
+                    <div class="result-stat-label">Kunde</div>
+                </div>
+                <div>
+                    <div class="result-stat-value" style="color: #fca5a5;" id="finalDidntKnow">0</div>
+                    <div class="result-stat-label">Kunde inte</div>
+                </div>
+            </div>
+
+            <p class="result-message" id="resultMessage"></p>
+
+            <div class="result-buttons">
+                <button class="retry-missed-btn" id="retryMissedBtn" onclick="retryMissed()" style="display: none;">
+                    Öva på missade kort
+                </button>
+                <button class="play-btn" onclick="startGame()">Börja om</button>
+                <button class="back-btn" onclick="location.href='index.html'">Till menyn</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'biologiAk8';
+
+        const allCards = [
+            // Cellen
+            { term: "Cellkärna", definition: "Cellens 'hjärna' som styr det mesta som händer i cellen. Innehåller DNA.", category: "cell" },
+            { term: "Mitokondrier", definition: "Cellens kraftverk där cellandningen sker och energi bildas.", category: "cell" },
+            { term: "Ribosomer", definition: "Små 'fabriker' som tillverkar proteiner i cellen.", category: "cell" },
+            { term: "Cellmembran", definition: "Cellens yttre skydd som kontrollerar vad som släpps in och ut.", category: "cell" },
+            { term: "Cellplasma", definition: "Den trögflytande vätskan som fyller cellen och innehåller olika ämnen.", category: "cell" },
+            { term: "Lysosomer", definition: "Cellens 'reningsverk' som bryter ner avfall.", category: "cell" },
+            { term: "Cellandning", definition: "Process där glukos och syre omvandlas till energi, koldioxid och vatten.", category: "cell" },
+            { term: "Stamceller", definition: "Omogna celler som kan utvecklas till många olika typer av celler.", category: "cell" },
+            { term: "Celldelning", definition: "Process där en cell delar sig och bildar två nya celler.", category: "cell" },
+            { term: "Vävnad", definition: "Celler av samma sort som slagit sig samman.", category: "cell" },
+            { term: "Organ", definition: "Flera vävnader som arbetar tillsammans, t.ex. hjärtat.", category: "cell" },
+            { term: "Organsystem", definition: "Flera organ som samarbetar för en viss funktion, t.ex. matspjälkningsorganen.", category: "cell" },
+            { term: "Hormoner", definition: "Signalämnen som transporteras i blodet och styr cellernas funktioner.", category: "cell" },
+            { term: "Receptorer", definition: "Mottagare på cellens yta som tar emot signaler från hormoner.", category: "cell" },
+
+            // Matspjälkning
+            { term: "Matspjälkning", definition: "Processen där maten bryts ner till små molekyler som kroppen kan använda.", category: "digestion" },
+            { term: "Enzymer", definition: "Ämnen som 'saxar' isär stora molekyler till mindre.", category: "digestion" },
+            { term: "Saliv", definition: "Vätska i munnen som innehåller enzymer och gör maten lättare att svälja.", category: "digestion" },
+            { term: "Magsäck", definition: "Organ där maten blandas med sur magsaft som bryter ner proteiner.", category: "digestion" },
+            { term: "Pepsin", definition: "Enzym i magsaften som bryter ner proteiner.", category: "digestion" },
+            { term: "Tunntarmen", definition: "Där det mesta av näringen tas upp. Cirka 6 meter lång.", category: "digestion" },
+            { term: "Tarmludd", definition: "Små utskott på tunntarmens vägg som ökar ytan för näringsupptag.", category: "digestion" },
+            { term: "Tolvfingertarmen", definition: "Första delen av tunntarmen där bukspott och galla tillsätts.", category: "digestion" },
+            { term: "Lever", definition: "Producerar galla och renar blodet från gifter.", category: "digestion" },
+            { term: "Galla", definition: "Gulaktig vätska från levern som finfördelar fett.", category: "digestion" },
+            { term: "Gallblåsa", definition: "Liten säck där gallan lagras innan den används.", category: "digestion" },
+            { term: "Bukspottkörtel", definition: "Körtel som producerar enzymer och tillsätter dem i tolvfingertarmen.", category: "digestion" },
+            { term: "Tjocktarmen", definition: "Här tas vatten upp och bakterier hjälper till med avföringen.", category: "digestion" },
+            { term: "Glukos", definition: "Enkel sockerart som kolhydrater bryts ner till. Ger energi.", category: "digestion" },
+            { term: "Aminosyror", definition: "Byggstenar som proteiner bryts ner till.", category: "digestion" },
+
+            // Andning
+            { term: "Lungblåsor", definition: "Små blåsor i lungorna (alveoler) där gasutbyte sker. Ca 700 miljoner stycken.", category: "breathing" },
+            { term: "Diafragma", definition: "Stor muskel under lungorna som är viktigast för andningen.", category: "breathing" },
+            { term: "Luftstrupe", definition: "Röret som leder luft från struphuvudet ner mot lungorna.", category: "breathing" },
+            { term: "Luftrör", definition: "Förgreningar från luftstrupen som leder luft till lungorna.", category: "breathing" },
+            { term: "Andningscentrum", definition: "Del av hjärnstammen som automatiskt styr andningen.", category: "breathing" },
+            { term: "Stämband", definition: "Finns i struphuvudet och vibrerar när vi pratar.", category: "breathing" },
+            { term: "Syre", definition: "Gas som vi andas in och som cellerna behöver för cellandningen.", category: "breathing" },
+            { term: "Koldioxid", definition: "Avfallsgas från cellandningen som vi andas ut.", category: "breathing" },
+            { term: "Gasutbyte", definition: "När syre tas upp och koldioxid avges i lungblåsorna.", category: "breathing" }
+        ];
+
+        let cards = [];
+        let currentCardIndex = 0;
+        let knewCount = 0;
+        let didntKnowCount = 0;
+        let missedCards = [];
+        let isFlipped = false;
+        let currentCategory = 'all';
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function startGame(cardsToUse = null) {
+            if (cardsToUse) {
+                cards = shuffleArray(cardsToUse);
+            } else {
+                const filtered = currentCategory === 'all'
+                    ? allCards
+                    : allCards.filter(c => c.category === currentCategory);
+                cards = shuffleArray(filtered);
+            }
+
+            currentCardIndex = 0;
+            knewCount = 0;
+            didntKnowCount = 0;
+            missedCards = [];
+            isFlipped = false;
+
+            document.getElementById('totalCards').textContent = cards.length;
+            document.getElementById('gameArea').style.display = 'block';
+            document.getElementById('resultScreen').style.display = 'none';
+
+            updateStats();
+            showCard();
+        }
+
+        function showCard() {
+            const card = cards[currentCardIndex];
+            document.getElementById('cardTerm').textContent = card.term;
+            document.getElementById('cardDefinition').textContent = card.definition;
+            document.getElementById('currentCard').textContent = currentCardIndex + 1;
+            document.getElementById('progressFill').style.width = ((currentCardIndex) / cards.length * 100) + '%';
+
+            // Reset card flip
+            isFlipped = false;
+            document.getElementById('card').classList.remove('flipped');
+        }
+
+        function flipCard() {
+            isFlipped = !isFlipped;
+            document.getElementById('card').classList.toggle('flipped');
+        }
+
+        function markCard(knew) {
+            if (!isFlipped) {
+                flipCard();
+                return;
+            }
+
+            if (knew) {
+                knewCount++;
+                showSwipeIndicator('right');
+            } else {
+                didntKnowCount++;
+                missedCards.push(cards[currentCardIndex]);
+                showSwipeIndicator('left');
+            }
+
+            updateStats();
+
+            currentCardIndex++;
+            if (currentCardIndex >= cards.length) {
+                setTimeout(showResults, 400);
+            } else {
+                setTimeout(showCard, 400);
+            }
+        }
+
+        function showSwipeIndicator(direction) {
+            const indicator = document.getElementById(direction === 'right' ? 'swipeRight' : 'swipeLeft');
+            indicator.style.opacity = '1';
+            setTimeout(() => indicator.style.opacity = '0', 300);
+        }
+
+        function updateStats() {
+            document.getElementById('knewCount').textContent = knewCount;
+            document.getElementById('didntKnowCount').textContent = didntKnowCount;
+        }
+
+        function showResults() {
+            document.getElementById('gameArea').style.display = 'none';
+            document.getElementById('resultScreen').style.display = 'block';
+
+            document.getElementById('finalKnew').textContent = knewCount;
+            document.getElementById('finalDidntKnow').textContent = didntKnowCount;
+
+            const percentage = cards.length > 0 ? (knewCount / cards.length) * 100 : 0;
+            let icon, title, message;
+
+            if (percentage === 100) {
+                icon = '🏆';
+                title = 'PERFEKT!';
+                message = 'Du kunde alla kort! Fantastiskt jobbat!';
+            } else if (percentage >= 80) {
+                icon = '🧬';
+                title = 'Utmärkt!';
+                message = 'Nästan alla! Öva lite till på de sista.';
+            } else if (percentage >= 60) {
+                icon = '🔬';
+                title = 'Bra jobbat!';
+                message = 'Du är på god väg, fortsätt öva!';
+            } else if (percentage >= 40) {
+                icon = '📚';
+                title = 'Fortsätt träna!';
+                message = 'Gå igenom korten några gånger till!';
+            } else {
+                icon = '💪';
+                title = 'Ge inte upp!';
+                message = 'Läs igenom materialet och försök igen!';
+            }
+
+            document.getElementById('resultIcon').textContent = icon;
+            document.getElementById('resultTitle').textContent = title;
+            document.getElementById('resultMessage').textContent = message;
+
+            // Show retry missed button if there are missed cards
+            document.getElementById('retryMissedBtn').style.display =
+                missedCards.length > 0 ? 'inline-block' : 'none';
+
+            saveProgress();
+        }
+
+        function retryMissed() {
+            startGame(missedCards);
+        }
+
+        function saveProgress() {
+            const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+
+            if (!data.totalPoints) {
+                data.totalPoints = 0;
+                data.level = 1;
+                data.xp = 0;
+                data.gamesPlayed = 0;
+                data.highscores = { quiz: 0, write: 0, cards: 0 };
+                data.badges = {};
+                data.streak = 0;
+            }
+
+            // Award points based on performance
+            const points = knewCount * 10;
+            data.totalPoints += points;
+            data.xp += points;
+            data.gamesPlayed++;
+
+            const xpForNextLevel = data.level * 300;
+            while (data.xp >= xpForNextLevel) {
+                data.xp -= xpForNextLevel;
+                data.level++;
+            }
+
+            // Track total cards completed
+            if (!data.highscores.cards) data.highscores.cards = 0;
+            data.highscores.cards += knewCount;
+
+            const today = new Date().toDateString();
+            if (data.lastPlayed) {
+                const lastDate = new Date(data.lastPlayed).toDateString();
+                const yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+
+                if (lastDate === yesterday.toDateString()) {
+                    data.streak++;
+                } else if (lastDate !== today) {
+                    data.streak = 1;
+                }
+            } else {
+                data.streak = 1;
+            }
+            data.lastPlayed = new Date().toISOString();
+
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        // Category selector
+        document.querySelectorAll('.category-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentCategory = btn.dataset.category;
+                startGame();
+            });
+        });
+
+        // Keyboard controls
+        document.addEventListener('keydown', (e) => {
+            if (document.getElementById('resultScreen').style.display !== 'none') return;
+
+            if (e.code === 'Space') {
+                e.preventDefault();
+                flipCard();
+            } else if (e.code === 'ArrowLeft') {
+                e.preventDefault();
+                markCard(false);
+            } else if (e.code === 'ArrowRight') {
+                e.preventDefault();
+                markCard(true);
+            }
+        });
+
+        // Touch swipe support
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.getElementById('card').addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.getElementById('card').addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            const diff = touchEndX - touchStartX;
+            if (Math.abs(diff) > 50) {
+                if (diff > 0) {
+                    markCard(true); // Swipe right = knew
+                } else {
+                    markCard(false); // Swipe left = didn't know
+                }
+            }
+        }
+
+        // Start on load
+        document.addEventListener('DOMContentLoaded', () => {
+            // Ensure "Alla" is selected
+            currentCategory = 'all';
+            document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector('.category-btn[data-category="all"]').classList.add('active');
+            startGame();
+        });
+    </script>
+</body>
+</html>
